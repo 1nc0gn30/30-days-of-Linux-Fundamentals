@@ -24,7 +24,7 @@ const schemaGraph = {
   '@context': 'https://schema.org',
   '@graph': [
     {
-      '@type': 'WebApplication',
+      '@type': ['WebApplication', 'SoftwareApplication'],
       name: '30 Days of Linux Fundamentals — ZothOS × 1nc0gn30 Edition',
       url: 'https://30-days-of-linux.netlify.app/',
       applicationCategory: 'EducationalApplication',
@@ -38,8 +38,8 @@ const schemaGraph = {
       },
       creator: {
         '@type': 'Organization',
-        name: '1nc0gn30',
-        url: 'https://1nc0gn30.si',
+        name: 'Neal Frazier Tech (@1nc0gn30)',
+        url: 'https://nullai.tech',
       },
     },
     {
@@ -614,7 +614,9 @@ const schemaGraph = {
           <div class="footer-row">
             <div class="sol-tip-box">
               <span>◎ Solana Tip:</span>
-              <code id="sol-tip-addr">GG2eQbVh8ut1BK6j1A2tz7pSySdLpD38BgyEhGcxdXoK</code>
+              <a href="solana:GG2eQbVh8ut1BK6j1A2tz7pSySdLpD38BgyEhGcxdXoK" title="Solana Tip Address">
+                <code id="sol-tip-addr">GG2eQbVh8ut1BK6j1A2tz7pSySdLpD38BgyEhGcxdXoK</code>
+              </a>
               <button type="button" class="sol-copy-btn" data-copy-sol>Copy SOL</button>
             </div>
             <span class="mono" style="font-size: 0.74rem;">TUI: <code>./control-panel</code> · Web GUI: <code>cd astro-ui && npm run dev</code></span>
