@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+concurrency:
+  group: ${ github.workflow }-${ github.ref }
+  cancel-in-progress: true
+
+env:
+  PYTHONUTF8: "1"
+  PYTHONIOENCODING: "utf-8"
+
+jobs:
+  test:
+    name: Test (ubuntu-latest - Python 3.12)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install test runner
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest
+
+      - name: Run test suite
+        run: pytest -q tests/test_repo_integrity.py
+      - name: Emit CI self-heal trigger on failure
+        if: failure()
+        run: |
+          echo "::error title=CI_HEAL_TRIGGER::repo=${ github.repository } sha=${ github.sha } run=${ github.run_id } url=${ github.server_url }/${ github.repository }/actions/runs/${ github.run_id }"
