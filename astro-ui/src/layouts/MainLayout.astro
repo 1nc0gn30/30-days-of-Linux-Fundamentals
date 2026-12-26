@@ -7,13 +7,13 @@ interface Props {
 
 const {
   title,
-  description = 'Master Linux in 30 digestible days through the native C TUI (./control-panel) and interactive ZothOS × 1nc0gn30 Web Mission Terminal.',
+  description = 'Learn Linux command line fundamentals in 30 days with 90 study guides, interactive chmod and pipe labs, a native C TUI, and browser drills. 100% free.',
   activeNav = null,
 } = Astro.props;
 
-import { ClientRouter } from 'astro:transitions';
 import LinuxPocketLab from '../components/LinuxPocketLab.astro';
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site).toString();
+const siteOrigin = 'https://30-days-linux-fundamentals.nealfrazier.tech/';
 const navItems = [
   { href: '/', label: 'Dojo Deck', id: 'home' },
   { href: '/#interactive-labs', label: 'Visual Labs & Atlas', id: 'labs' },
@@ -21,17 +21,31 @@ const navItems = [
   { href: '/day/1', label: 'Day 01 Terminal', id: null },
 ] as const;
 
+const learningNetwork = [
+  { label: 'C in 30 Days', href: 'https://c-in-30.nealfrazier.tech' },
+  { label: 'AI Mastery', href: 'https://ai-mastery.nealfrazier.tech' },
+  { label: 'Python 30', href: 'https://python-30.nealfrazier.tech' },
+  { label: 'Python Math', href: 'https://python-math.nealfrazier.tech' },
+  { label: 'Linux 30', href: 'https://30-days-linux-fundamentals.nealfrazier.tech', current: true },
+  { label: 'PowerShell 30', href: 'https://learn-powershell-in-30-days.nealfrazier.tech' },
+  { label: 'JS Mastery', href: 'https://js-mastery-zero-to-hero.nealfrazier.tech' },
+  { label: 'CISA & GRC', href: 'https://cisa-grc-study-portal.nealfrazier.tech' },
+  { label: 'Stripe Mastery', href: 'https://stripe-mastery-hub.nealfrazier.tech' },
+] as const;
+
 const schemaGraph = {
   '@context': 'https://schema.org',
   '@graph': [
     {
-      '@type': ['WebApplication', 'SoftwareApplication'],
-      name: '30 Days of Linux Fundamentals — ZothOS × 1nc0gn30 Edition',
-      url: 'https://30-days-of-linux.netlify.app/',
+      '@type': 'WebApplication',
+      '@id': `${siteOrigin}#app`,
+      name: '30 Days of Linux Fundamentals',
+      url: siteOrigin,
       applicationCategory: 'EducationalApplication',
       operatingSystem: 'Linux, Web Browser',
+      isAccessibleForFree: true,
       description:
-        'Interactive 30-day Linux fundamentals curriculum featuring a native C TUI (./control-panel), 90 digestible study guides, visual FHS & chmod calculators, and live browser mission terminals.',
+        'Interactive 30-day Linux command line course featuring a native C TUI (./control-panel), 90 structured study guides, visual FHS and chmod calculators, cron and systemd builders, and live browser mission terminals.',
       offers: {
         '@type': 'Offer',
         price: '0',
@@ -39,19 +53,53 @@ const schemaGraph = {
       },
       creator: {
         '@type': 'Organization',
-        name: 'Neal Frazier Tech (@1nc0gn30)',
+        name: 'Neal Frazier Tech',
         url: 'https://nullai.tech',
+        founder: {
+          '@type': 'Person',
+          name: 'Neal Frazier',
+          sameAs: 'https://github.com/1nc0gn30',
+        },
+      },
+    },
+    {
+      '@type': 'Course',
+      '@id': `${siteOrigin}#course`,
+      name: '30 Days of Linux Fundamentals — Free Command Line Course',
+      url: siteOrigin,
+      description:
+        'A 30-day self-paced Linux command line curriculum covering shell navigation, permissions, pipelines, networking, systemd services, firewalls, storage, and shell automation across 90 study blocks.',
+      provider: {
+        '@type': 'Organization',
+        name: 'Neal Frazier Tech',
+        sameAs: 'https://nullai.tech',
+      },
+      educationalLevel: 'Beginner to Intermediate',
+      isAccessibleForFree: true,
+      inLanguage: 'en',
+      numberOfCredits: 0,
+      offers: {
+        '@type': 'Offer',
+        price: '0',
+        priceCurrency: 'USD',
+        category: 'Free',
+      },
+      hasCourseInstance: {
+        '@type': 'CourseInstance',
+        courseMode: 'online',
+        courseWorkload: 'PT15H',
       },
     },
     {
       '@type': 'FAQPage',
+      '@id': `${siteOrigin}#faq`,
       mainEntity: [
         {
           '@type': 'Question',
           name: 'How do I learn using both the TUI and the Web GUI?',
           acceptedAnswer: {
             '@type': 'Answer',
-            text: 'Clone https://github.com/1nc0gn30/30-days-of-Linux-Fundamentals and run ./control-panel for the native C terminal TUI (with built-in Markdown reader, Flashcard Arena, and /tmp sandbox shells), or use the Astro Web GUI for browser command drills, XP tracking, and visual chmod/FHS calculators.',
+            text: 'Clone https://github.com/1nc0gn30/30-days-of-Linux-Fundamentals and run ./control-panel for the native C terminal TUI (with built-in Markdown reader, Flashcard Arena, and /tmp sandbox shells), or use this Web GUI for browser command drills, XP tracking, and visual chmod, cron, systemd, and FHS labs.',
           },
         },
         {
@@ -59,7 +107,15 @@ const schemaGraph = {
           name: 'Is 30 Days of Linux Fundamentals completely free?',
           acceptedAnswer: {
             '@type': 'Answer',
-            text: 'Yes, 100% of the 30 days, 90 study guides, C TUI drills, and web tools are open-source and unlocked by default with zero paywalls.',
+            text: 'Yes. 100% of the 30 days, 90 study guides, C TUI drills, interactive calculators, and browser practice tools are open-source and unlocked by default with zero paywalls or account requirements.',
+          },
+        },
+        {
+          '@type': 'Question',
+          name: 'How is my 30-day Linux progress and drill history saved?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'Completed days, terminal XP, spaced-repetition drill reviews, and streaks are stored locally in your browser localStorage and can be exported to JSON at any time from the Pocket Lab Progress tab.',
           },
         },
       ],
@@ -95,9 +151,17 @@ const schemaGraph = {
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=optional"
       rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
     />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=optional"
+        rel="stylesheet"
+      />
+    </noscript>
     <script type="application/ld+json" set:html={JSON.stringify(schemaGraph)} />
     <style>
       :root {
@@ -117,8 +181,8 @@ const schemaGraph = {
         --border: #212836;
         --border-gold: rgba(245, 184, 46, 0.35);
         --shadow: 0 20px 55px rgb(0 0 0 / 0.45);
-        --font-display: 'Syne', 'Space Grotesk', sans-serif;
-        --font-sans: 'Space Grotesk', system-ui, sans-serif;
+        --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+        --font-sans: 'Space Grotesk', system-ui, -apple-system, sans-serif;
         --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       }
 
@@ -348,7 +412,6 @@ const schemaGraph = {
         max-width: 1120px;
         margin: 1.25rem auto;
         padding: 0 clamp(0.85rem, 2.4vw, 1.5rem) 2.8rem;
-        animation: page-in 260ms ease-out;
       }
 
       .section {
@@ -444,6 +507,57 @@ const schemaGraph = {
         cursor: pointer;
       }
 
+      .footer-network {
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 1rem;
+        display: grid;
+        gap: 0.55rem;
+      }
+
+      .footer-network-label {
+        margin: 0;
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--text);
+        font-weight: 700;
+      }
+
+      .footer-network-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+      }
+
+      .footer-network-links a {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.28rem 0.58rem;
+        border-radius: 0.42rem;
+        border: 1px solid var(--border);
+        background: rgba(13, 17, 23, 0.92);
+        color: var(--text);
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        text-decoration: none;
+        transition: border-color 0.16s ease, color 0.16s ease, background 0.16s ease;
+      }
+
+      .footer-network-links a:hover,
+      .footer-network-links a:focus-visible {
+        border-color: var(--accent);
+        color: var(--accent);
+        text-decoration: none;
+      }
+
+      .footer-network-links a[aria-current='page'] {
+        border-color: var(--border-gold);
+        background: rgba(245, 184, 46, 0.16);
+        color: var(--accent-strong);
+        font-weight: 700;
+      }
+
       .mobile-drawer-backdrop {
         position: fixed;
         inset: 0;
@@ -465,7 +579,8 @@ const schemaGraph = {
         border-left: 1px solid var(--border-gold);
         padding: 1rem;
         transform: translateX(104%);
-        transition: transform 0.24s ease;
+        visibility: hidden;
+        transition: transform 0.24s ease, visibility 0.24s ease;
         z-index: 130;
         display: grid;
         grid-template-rows: auto 1fr;
@@ -474,6 +589,7 @@ const schemaGraph = {
 
       .mobile-drawer.open {
         transform: translateX(0);
+        visibility: visible;
       }
 
       .mobile-drawer-backdrop.open {
@@ -546,10 +662,10 @@ const schemaGraph = {
         }
       }
     </style>
-    <link rel="stylesheet" href="/a11y/universal-a11y-i18n.css" />
+    <link rel="stylesheet" href="/a11y/universal-a11y-i18n.css" media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" href="/a11y/universal-a11y-i18n.css" /></noscript>
   </head>
   <body>
-    <ClientRouter />
     <a href="#main-content" class="skip-link">Skip to content</a>
     <div class="top-telemetry-ribbon">
       <div class="ribbon-left">
@@ -600,11 +716,25 @@ const schemaGraph = {
 
       <footer class="footer">
         <div class="footer-inner">
+          <nav class="footer-network" aria-label="Free 30-Day Learning Network">
+            <p class="footer-network-label">Free 30-Day Learning Network</p>
+            <div class="footer-network-links">
+              {learningNetwork.map((course) => (
+                <a
+                  href={course.href}
+                  aria-current={'current' in course ? 'page' : undefined}
+                >
+                  {course.label}
+                </a>
+              ))}
+            </div>
+          </nav>
+
           <div class="footer-row">
             <div>
-              <strong style="color: var(--text);">30 Days of Linux Fundamentals — ZothOS × 1nc0gn30 Edition</strong>
+              <strong style="color: var(--text);">30 Days of Linux Fundamentals</strong>
               <div style="margin-top: 0.25rem;">
-                Engineered by <a href="https://github.com/1nc0gn30" target="_blank" rel="noopener noreferrer">1nc0gn30 (@1nc0gn30)</a> • <a href="https://nullai.tech" target="_blank" rel="noopener noreferrer">NullAI Platform</a> • 100% Free & Open-Access
+                Engineered by <a href="https://github.com/1nc0gn30/30-days-of-Linux-Fundamentals" target="_blank" rel="noopener noreferrer">Neal Frazier Tech (@1nc0gn30)</a> • <a href="https://nullai.tech" target="_blank" rel="noopener noreferrer">NullAI Platform</a> • 100% Free &amp; Open-Access
               </div>
             </div>
             <div class="footer-links">
@@ -612,7 +742,6 @@ const schemaGraph = {
               <a href="/day/1">Day 01 Terminal</a>
               <a href="https://github.com/1nc0gn30/30-days-of-Linux-Fundamentals" target="_blank" rel="noopener noreferrer">GitHub Source</a>
               <a href="https://1nc0gn30.si" target="_blank" rel="noopener noreferrer">1nc0gn30.si</a>
-              <a href="https://zothos.nullai.tech" target="_blank" rel="noopener noreferrer">ZothOS</a>
               <a href="https://buy.stripe.com/3cIfZg27PdKo2D64Ocfw40X" target="_blank" rel="noopener noreferrer">☕ Buy Us a Coffee</a>
             </div>
           </div>
@@ -624,14 +753,14 @@ const schemaGraph = {
               </a>
               <button type="button" class="sol-copy-btn" data-copy-sol>Copy SOL</button>
             </div>
-            <span class="mono" style="font-size: 0.74rem;">TUI: <code>./control-panel</code> · Web GUI: <code>cd astro-ui && npm run dev</code></span>
+            <span class="mono" style="font-size: 0.74rem;">TUI: <code>./control-panel</code> · Web GUI: <code>cd astro-ui &amp;&amp; npm run dev</code></span>
           </div>
         </div>
       </footer>
     </div>
 
     <div class="mobile-drawer-backdrop" data-menu-backdrop></div>
-    <aside class="mobile-drawer" data-mobile-drawer aria-hidden="true" aria-label="Mobile navigation menu">
+    <aside class="mobile-drawer" data-mobile-drawer aria-hidden="true" inert aria-label="Mobile navigation menu">
       <div class="mobile-drawer-head">
         <h2 class="mobile-drawer-title">⣿ DOJO MENU</h2>
         <button class="nav-menu-btn" type="button" data-close-menu aria-label="Close navigation menu">✕ Close</button>
@@ -658,8 +787,10 @@ const schemaGraph = {
             drawer.classList.remove('open');
             backdrop.classList.remove('open');
             drawer.setAttribute('aria-hidden', 'true');
+            drawer.setAttribute('inert', '');
           };
           const open = () => {
+            drawer.removeAttribute('inert');
             drawer.classList.add('open');
             backdrop.classList.add('open');
             drawer.setAttribute('aria-hidden', 'false');
@@ -702,10 +833,15 @@ const schemaGraph = {
         });
       }
 
-      document.addEventListener('DOMContentLoaded', initializeNavDrawer);
-      document.addEventListener('astro:page-load', initializeNavDrawer);
-      document.addEventListener('DOMContentLoaded', initializeCopyButtons);
-      document.addEventListener('astro:page-load', initializeCopyButtons);
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => {
+          initializeNavDrawer();
+          initializeCopyButtons();
+        });
+      } else {
+        initializeNavDrawer();
+        initializeCopyButtons();
+      }
     </script>
     <style is:global>
       .copy-btn {

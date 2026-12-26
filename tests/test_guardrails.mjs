@@ -8,7 +8,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const PUBLISH_DIR = path.join(ROOT, 'astro-ui', 'dist');
 const NETLIFY_TOML = path.join(ROOT, 'astro-ui', 'netlify.toml');
-const EXPECTED_ORIGIN = 'https://30-days-of-linux.netlify.app';
+const EXPECTED_ORIGIN = 'https://30-days-linux-fundamentals.nealfrazier.tech';
 
 const FRONTIER_BOTS = ['*', 'Googlebot', 'GPTBot', 'ClaudeBot', 'PerplexityBot', 'Applebot'];
 const STRIPE_COFFEE_URL = 'https://buy.stripe.com/3cIfZg27PdKo2D64Ocfw40X';

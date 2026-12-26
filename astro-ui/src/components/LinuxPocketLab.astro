@@ -63,6 +63,7 @@ const cheatCategories = ['All', ...Array.from(new Set(LINUX_CHEAT_SHEET.map((c) 
   class="pocket-drawer"
   data-pocket-drawer
   aria-hidden="true"
+  inert
   aria-label="Linux Pocket Lab"
 >
   <header class="pocket-head">
@@ -1182,8 +1183,16 @@ const cheatCategories = ['All', ...Array.from(new Set(LINUX_CHEAT_SHEET.map((c) 
       });
     };
 
+    let innerTabsReady = false;
+    let initInnerTabsFn: (() => void) | null = null;
+
     const openDrawer = (tabName?: string) => {
+      if (!innerTabsReady && initInnerTabsFn) {
+        innerTabsReady = true;
+        initInnerTabsFn();
+      }
       if (tabName) activateTab(tabName);
+      drawer.removeAttribute('inert');
       drawer.classList.add('open');
       drawer.setAttribute('aria-hidden', 'false');
       backdrop.hidden = false;
@@ -1193,6 +1202,7 @@ const cheatCategories = ['All', ...Array.from(new Set(LINUX_CHEAT_SHEET.map((c) 
     const closeDrawer = () => {
       drawer.classList.remove('open');
       drawer.setAttribute('aria-hidden', 'true');
+      drawer.setAttribute('inert', '');
       backdrop.classList.remove('open');
       setTimeout(() => {
         if (!drawer.classList.contains('open')) backdrop.hidden = true;
@@ -1244,6 +1254,7 @@ const cheatCategories = ['All', ...Array.from(new Set(LINUX_CHEAT_SHEET.map((c) 
       });
     });
 
+    initInnerTabsFn = () => {
     // 0A. 5-Minute Commute Drill (SM-2 Flashcards + Rapid Quiz)
     let cmMode: 'flashcards' | 'quiz' = 'flashcards';
     let cmCat = 'All';
@@ -2120,11 +2131,20 @@ const cheatCategories = ['All', ...Array.from(new Set(LINUX_CHEAT_SHEET.map((c) 
         if (backupMsg) backupMsg.textContent = 'All saved Linux progress has been reset.';
       });
     }
+    };
+
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('pocket')) {
+      openDrawer(urlParams.get('pocket') || undefined);
+    }
   }
 
   window.addEventListener('linux30:progress-updated', refreshGlobalProgressUI);
-  document.addEventListener('DOMContentLoaded', initLinuxPocketLab);
-  document.addEventListener('astro:page-load', initLinuxPocketLab);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initLinuxPocketLab);
+  } else {
+    initLinuxPocketLab();
+  }
 </script>
 
 <style>
@@ -2290,12 +2310,14 @@ const cheatCategories = ['All', ...Array.from(new Set(LINUX_CHEAT_SHEET.map((c) 
     display: flex;
     flex-direction: column;
     transform: translateX(104%);
-    transition: transform 0.24s ease;
+    visibility: hidden;
+    transition: transform 0.24s ease, visibility 0.24s ease;
     box-shadow: -20px 0 60px rgba(0, 0, 0, 0.6);
   }
 
   .pocket-drawer.open {
     transform: translateX(0);
+    visibility: visible;
   }
 
   .pocket-head {

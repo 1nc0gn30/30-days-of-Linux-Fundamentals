@@ -7,8 +7,8 @@ const totalStudyBlocks = TOTAL_DAYS * 3;
 ---
 
 <MainLayout
-  title="30 Days of Linux Fundamentals — ZothOS × 1nc0gn30 Interactive Linux Dojo"
-  description="Master Linux from shell navigation to kernel modules, firewalls, and systemd in 30 digestible days through the native C TUI (./control-panel) and Web Mission Terminal."
+  title="30 Days of Linux Fundamentals — Free Command Line Course"
+  description="Learn Linux command line fundamentals in 30 days with 90 study guides, interactive chmod and pipe labs, a native C TUI, and browser drills. 100% free."
   activeNav="home"
 >
   <section class="section surface hero">
@@ -46,7 +46,19 @@ const totalStudyBlocks = TOTAL_DAYS * 3;
           <button type="button" class="mode-pill" data-viz-mode="streams">◈ Streams</button>
         </div>
       </div>
-      <pre class="braille-stage" id="linux-braille-stage" aria-hidden="true">Initializing ZothOS × 1nc0gn30 Kernel Lattice...</pre>
+      <pre class="braille-stage" id="linux-braille-stage" aria-hidden="true">{` ⣿ ZOTHOS × 1NC0GN30 // RING-0 KERNEL LATTICE 
+  ┌── /bin   -> [ls, cp, mv, bash, grep, awk]
+  ├── /sbin  -> [iptables, fsck, sysctl, ip]
+  ├── /etc   -> [passwd, fstab, sshd_config]
+  ├── /proc  -> [cpuinfo, meminfo, /proc/PID]
+  ├── /var   -> [/var/log/syslog, journald]
+  ├── /home  -> [~/.bashrc, .ssh/]
+  ├── /dev   -> [nvme0n1, null, zero, tty0]
+  └── /tmp   -> [drwxrwxrwt /tmp/linux-dojo]
+
+  SYSCALL: openat(AT_FDCWD, "/etc/passwd", O_RDONLY)
+  RING 0 : vfs_read() -> ext4_file_read_iter()
+ [TUI: ./control-panel]  [GUI: 30 DAYS / 90 LABS] `}</pre>
       <div class="hero-stats">
         <div class="stat-box">
           <span>Curriculum</span>
@@ -182,15 +194,15 @@ const totalStudyBlocks = TOTAL_DAYS * 3;
         </div>
         <p class="muted">Click any directory in the Linux Filesystem Hierarchy Standard to inspect what lives there and which commands query it.</p>
 
-        <div class="fhs-buttons" role="tablist" aria-label="Linux root directories">
-          <button type="button" class="fhs-btn active" data-fhs="/etc">/etc</button>
-          <button type="button" class="fhs-btn" data-fhs="/var">/var</button>
-          <button type="button" class="fhs-btn" data-fhs="/proc">/proc</button>
-          <button type="button" class="fhs-btn" data-fhs="/bin">/bin</button>
-          <button type="button" class="fhs-btn" data-fhs="/home">/home</button>
-          <button type="button" class="fhs-btn" data-fhs="/dev">/dev</button>
-          <button type="button" class="fhs-btn" data-fhs="/tmp">/tmp</button>
-          <button type="button" class="fhs-btn" data-fhs="/usr">/usr</button>
+        <div class="fhs-buttons" role="group" aria-label="Linux root directories">
+          <button type="button" class="fhs-btn active" data-fhs="/etc" aria-pressed="true">/etc</button>
+          <button type="button" class="fhs-btn" data-fhs="/var" aria-pressed="false">/var</button>
+          <button type="button" class="fhs-btn" data-fhs="/proc" aria-pressed="false">/proc</button>
+          <button type="button" class="fhs-btn" data-fhs="/bin" aria-pressed="false">/bin</button>
+          <button type="button" class="fhs-btn" data-fhs="/home" aria-pressed="false">/home</button>
+          <button type="button" class="fhs-btn" data-fhs="/dev" aria-pressed="false">/dev</button>
+          <button type="button" class="fhs-btn" data-fhs="/tmp" aria-pressed="false">/tmp</button>
+          <button type="button" class="fhs-btn" data-fhs="/usr" aria-pressed="false">/usr</button>
         </div>
 
         <div class="fhs-detail-box">
@@ -456,8 +468,12 @@ Nov 02 20:14:22 zoth-node sudo[4250]:     zoth : TTY=pts/0 ; PWD=~ ; USER=root ;
         const key = btn.dataset.fhs || '/etc';
         const info = fhsData[key];
         if (!info) return;
-        document.querySelectorAll('[data-fhs]').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('[data-fhs]').forEach((b) => {
+          b.classList.remove('active');
+          b.setAttribute('aria-pressed', 'false');
+        });
         btn.classList.add('active');
+        btn.setAttribute('aria-pressed', 'true');
         const t = document.getElementById('fhs-title');
         const d = document.getElementById('fhs-day-ref');
         const desc = document.getElementById('fhs-desc');
@@ -600,13 +616,38 @@ Nov 02 20:14:18 zoth-node sshd[4215]: Failed password for root from 198.51.100.4
         stage.textContent = lines.join('\n');
       };
 
-      renderFrame();
-      setInterval(renderFrame, 90);
+      const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      let timerId: number | null = null;
+      const startLoop = () => {
+        if (timerId !== null || reducedMotion) return;
+        timerId = window.setInterval(() => {
+          if (!document.hidden) renderFrame();
+        }, 180);
+      };
+
+      document.querySelectorAll<HTMLButtonElement>('[data-viz-mode]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          mode = btn.dataset.vizMode || 'braille';
+          document.querySelectorAll('[data-viz-mode]').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          renderFrame();
+        });
+      });
+
+      if (!reducedMotion) {
+        window.setTimeout(() => {
+          renderFrame();
+          startLoop();
+        }, 1200);
+      }
     }
   }
 
-  document.addEventListener('DOMContentLoaded', initHomePage);
-  document.addEventListener('astro:page-load', initHomePage);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initHomePage);
+  } else {
+    initHomePage();
+  }
 </script>
 
 <style>
@@ -815,7 +856,9 @@ Nov 02 20:14:18 zoth-node sshd[4215]: Failed password for root from 198.51.100.4
     font-family: var(--font-mono);
     font-size: clamp(0.56rem, 1.1vw, 0.74rem);
     line-height: 1.28;
-    overflow-x: auto;
+    height: 13.8rem;
+    contain: strict;
+    overflow: hidden;
     max-width: 100%;
     display: block;
   }

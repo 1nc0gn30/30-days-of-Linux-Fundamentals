@@ -213,7 +213,8 @@ body {
   font-size: 14px;
   line-height: 1.5;
   transform: translateX(-104%);
-  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  visibility: hidden;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.24s ease;
   pointer-events: none;
 }
 html[dir="rtl"] .ua11y-drawer {
@@ -221,6 +222,7 @@ html[dir="rtl"] .ua11y-drawer {
 }
 .ua11y-drawer.open {
   transform: translateX(0) !important;
+  visibility: visible;
   pointer-events: auto;
 }
 
