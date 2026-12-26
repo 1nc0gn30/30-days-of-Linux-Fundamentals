@@ -249,3 +249,6 @@ Every lesson, C binary, study guide, and interactive web tool in **30 Days of Li
 zoth-obsidian-tracker --verify
 ```
 
+---
+
+**Ecosystem:** [nullai.tech](https://nullai.tech) · [zoth.tech](https://zoth.tech) · [1nc0gn30.si](https://1nc0gn30.si) · [nealfrazier.tech](https://www.nealfrazier.tech)
