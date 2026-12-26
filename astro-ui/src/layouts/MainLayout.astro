@@ -12,6 +12,7 @@ const {
 } = Astro.props;
 
 import { ClientRouter } from 'astro:transitions';
+import LinuxPocketLab from '../components/LinuxPocketLab.astro';
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site).toString();
 const navItems = [
   { href: '/', label: 'Dojo Deck', id: 'home' },
@@ -428,6 +429,7 @@ const schemaGraph = {
         color: var(--text-muted);
         max-width: 100%;
         flex-wrap: wrap;
+        word-break: break-all;
       }
 
       .sol-copy-btn {
@@ -544,6 +546,7 @@ const schemaGraph = {
         }
       }
     </style>
+    <link rel="stylesheet" href="/a11y/universal-a11y-i18n.css" />
   </head>
   <body>
     <ClientRouter />
@@ -556,8 +559,8 @@ const schemaGraph = {
       </div>
       <div class="ribbon-links">
         <a href="https://1nc0gn30.si" target="_blank" rel="noopener noreferrer">1nc0gn30.si ↗</a>
-        <a href="https://zothos.nullai.tech" target="_blank" rel="noopener noreferrer">ZothOS v3.4 ↗</a>
-        <a href="https://zothos-lite.nullai.tech" target="_blank" rel="noopener noreferrer">ZothOS-Lite ↗</a>
+        <a href="https://zoth.tech/os" target="_blank" rel="noopener noreferrer">ZothOS v3.4 ↗</a>
+        <a href="https://zoth.tech/lite" target="_blank" rel="noopener noreferrer">ZothOS-Lite ↗</a>
         <a href="https://github.com/1nc0gn30/30-days-of-Linux-Fundamentals" target="_blank" rel="noopener noreferrer">GitHub Repo ↗</a>
       </div>
     </div>
@@ -588,6 +591,8 @@ const schemaGraph = {
           <button class="nav-menu-btn" type="button" data-open-menu aria-label="Open navigation menu">☰ Menu</button>
         </nav>
       </header>
+
+      <LinuxPocketLab />
 
       <main id="main-content">
         <slot />
@@ -680,7 +685,7 @@ const schemaGraph = {
 
       function initializeCopyButtons() {
         document.querySelectorAll('pre').forEach((block) => {
-          if (block.querySelector('.copy-btn')) return;
+          if (block.closest('[data-pocket-drawer]') || block.querySelector('.copy-btn')) return;
           const button = document.createElement('button');
           button.innerText = 'Copy';
           button.className = 'copy-btn';
@@ -721,5 +726,6 @@ const schemaGraph = {
         background: rgba(245, 184, 46, 0.16);
       }
     </style>
+    <script is:inline defer src="/a11y/universal-a11y-i18n.js"></script>
   </body>
 </html>
