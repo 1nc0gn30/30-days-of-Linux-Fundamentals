@@ -1,0 +1,3240 @@
+---
+import { LINUX_DRILL_CARDS, LINUX_CHEAT_SHEET } from '../data/linuxToolkit';
+const totalDays = 30;
+const drillCategories = ['All', ...Array.from(new Set(LINUX_DRILL_CARDS.map((c) => c.category)))];
+const cheatCategories = ['All', ...Array.from(new Set(LINUX_CHEAT_SHEET.map((c) => c.category)))];
+---
+
+<!-- Global Persistent Daily Progress / XP / Streak Strip -->
+<div class="dojo-progress-strip" data-dojo-progress-strip aria-label="30-Day Linux Progress Tracker">
+  <div class="dojo-strip-inner">
+    <div class="dojo-strip-metrics">
+      <span class="dojo-pill dojo-pill-days">
+        <span class="dojo-dot" aria-hidden="true"></span>
+        <strong data-global-days>0/30</strong>
+        <span class="dojo-label-hide-xs">Days</span>
+      </span>
+      <div class="dojo-mini-track" role="progressbar" aria-label="30-day Linux progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-global-progressbar>
+        <span data-global-bar></span>
+      </div>
+      <span class="dojo-pill dojo-pill-xp" title="Total Linux Dojo XP">
+        ⚡ <strong data-global-xp>0</strong> XP
+      </span>
+      <span class="dojo-pill dojo-pill-streak" title="Daily learning streak">
+        🔥 <strong data-global-streak>1</strong>d
+      </span>
+    </div>
+
+    <div class="dojo-strip-actions">
+      <button type="button" class="dojo-strip-btn dojo-complete-day-btn" data-toggle-current-day hidden>
+        ✓ Complete Day
+      </button>
+      <button type="button" class="dojo-strip-btn dojo-drill-trigger" data-open-pocket-lab="commute">
+        ⚡ Drill <span class="dojo-due-badge" data-global-due>{LINUX_DRILL_CARDS.length}</span>
+      </button>
+      <button type="button" class="dojo-strip-btn dojo-sheet-trigger" data-open-pocket-lab="cheatsheet">
+        📖 Sheet
+      </button>
+      <button type="button" class="dojo-strip-btn dojo-build-trigger" data-open-pocket-lab="build">
+        🛠 Build
+      </button>
+      <button type="button" class="dojo-strip-btn dojo-lab-trigger" data-open-pocket-lab="chmod">
+        🧪 Lab
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Floating Pocket Lab Launcher -->
+<button
+  type="button"
+  class="pocket-fab"
+  data-open-pocket-lab
+  aria-label="Open Linux Pocket Lab"
+  title="Open Linux Pocket Lab (chmod, cron, systemd, CLI drill)"
+>
+  <span aria-hidden="true">🧪</span>
+  <span>Pocket Lab</span>
+</button>
+
+<!-- Linux Pocket Lab Slide-Over Drawer -->
+<div class="pocket-backdrop" data-pocket-backdrop hidden></div>
+<aside
+  class="pocket-drawer"
+  data-pocket-drawer
+  aria-hidden="true"
+  aria-label="Linux Pocket Lab"
+>
+  <header class="pocket-head">
+    <div>
+      <p class="pocket-eyebrow">100% OFFLINE TOOLKIT</p>
+      <h2>Linux Pocket Lab</h2>
+    </div>
+    <button type="button" class="pocket-close" data-close-pocket-lab aria-label="Close Linux Pocket Lab">
+      ✕
+    </button>
+  </header>
+
+  <nav class="pocket-tabs" role="tablist" aria-label="Linux Pocket Lab tools">
+    <button type="button" role="tab" aria-selected="false" class="pocket-tab" data-pocket-tab="commute">⚡ 5m Drill</button>
+    <button type="button" role="tab" aria-selected="false" class="pocket-tab" data-pocket-tab="cheatsheet">📖 Sheet</button>
+    <button type="button" role="tab" aria-selected="false" class="pocket-tab" data-pocket-tab="build">🛠 Build</button>
+    <button type="button" role="tab" aria-selected="true" class="pocket-tab active" data-pocket-tab="chmod">chmod</button>
+    <button type="button" role="tab" aria-selected="false" class="pocket-tab" data-pocket-tab="cron">cron</button>
+    <button type="button" role="tab" aria-selected="false" class="pocket-tab" data-pocket-tab="systemd">systemd</button>
+    <button type="button" role="tab" aria-selected="false" class="pocket-tab" data-pocket-tab="drill">CLI Drill</button>
+    <button type="button" role="tab" aria-selected="false" class="pocket-tab" data-pocket-tab="progress">Progress</button>
+  </nav>
+
+  <div class="pocket-body">
+    <!-- TAB 0A: 5-MINUTE COMMUTE DRILL (SM-2 FLASHCARDS + RAPID QUIZ) -->
+    <section class="pocket-panel" data-pocket-panel="commute" hidden>
+      <div class="pocket-section-head">
+        <h3>⚡ 5-Minute Commute Drill</h3>
+        <div class="pl-mode-row">
+          <button type="button" class="pocket-chip" id="pl-cm-timer" title="Toggle 5-minute timer">⏱ 05:00</button>
+          <button type="button" class="pocket-chip pl-chip-active" data-cm-mode="flashcards">Flashcards</button>
+          <button type="button" class="pocket-chip" data-cm-mode="quiz">Quiz</button>
+        </div>
+      </div>
+
+      <div class="pl-output-cards pl-stats-3">
+        <div class="pl-stat">
+          <span>Due Now</span>
+          <strong id="pl-cm-due" class="pl-gold">24/24</strong>
+        </div>
+        <div class="pl-stat">
+          <span>Accuracy</span>
+          <strong id="pl-cm-acc" class="pl-emerald">100%</strong>
+        </div>
+        <div class="pl-stat">
+          <span>Drill XP</span>
+          <strong id="pl-cm-xp" class="pl-cyan">+0</strong>
+        </div>
+      </div>
+
+      <div class="pocket-chips pl-cat-row" id="pl-cm-cats">
+        {drillCategories.map((cat, idx) => (
+          <button
+            type="button"
+            class:list={['pocket-chip', idx === 0 && 'pl-chip-active']}
+            data-cm-cat={cat}
+          >
+            {cat}
+          </button>
+        ))}
+      </div>
+
+      <div class="pl-card pl-cm-caughtup" id="pl-cm-caughtup" hidden>
+        <p class="pl-cm-caught-text">✓ All cards caught up! Practice full deck anytime.</p>
+        <button type="button" class="pl-btn-primary" id="pl-cm-practice-all">Practice All</button>
+      </div>
+
+      <div class="pl-card pl-cm-stage" id="pl-cm-stage">
+        <div class="pl-cm-meta">
+          <span class="pl-badge" id="pl-cm-cat-badge">NETWORKING</span>
+          <span class="pl-cm-box" id="pl-cm-box">Box 1/5 · 1/24</span>
+        </div>
+        <p class="pl-drill-prompt" id="pl-cm-prompt"></p>
+        <pre class="pl-code-out" id="pl-cm-code" hidden></pre>
+
+        <div id="pl-cm-flash-area">
+          <button type="button" class="pl-btn-primary pl-btn-full" id="pl-cm-reveal">
+            ↻ Tap to Reveal Answer &amp; Command
+          </button>
+          <div id="pl-cm-answer-box" hidden>
+            <div class="pl-cm-answer-panel">
+              <span class="pl-card-label">Answer</span>
+              <p id="pl-cm-answer" class="pl-cm-answer-text"></p>
+              <p id="pl-cm-gotcha" class="pl-cm-gotcha-text"></p>
+            </div>
+            <div class="pl-cmd-box" id="pl-cm-snippet-wrap" hidden>
+              <code id="pl-cm-snippet"></code>
+              <button type="button" class="pocket-copy-btn" data-copy-target="pl-cm-snippet">Copy</button>
+            </div>
+            <div class="pl-rating-row">
+              <button type="button" class="pl-rate-btn pl-rate-again" data-cm-rate="again">
+                <strong>Again</strong><span>1m · +5 XP</span>
+              </button>
+              <button type="button" class="pl-rate-btn pl-rate-good" data-cm-rate="good">
+                <strong>Good</strong><span>1–3d · +15 XP</span>
+              </button>
+              <button type="button" class="pl-rate-btn pl-rate-easy" data-cm-rate="easy">
+                <strong>Easy</strong><span>4d+ · +25 XP</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="pl-cm-quiz-area" hidden>
+          <div id="pl-cm-choices" class="pl-choices-list"></div>
+          <div id="pl-cm-quiz-feedback" class="pl-cm-answer-panel" hidden>
+            <p id="pl-cm-quiz-explain" class="pl-cm-answer-text"></p>
+            <button type="button" class="pl-btn-primary" id="pl-cm-quiz-next">Next Card →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 0B: INSTANT SEARCHABLE POCKET CHEAT SHEET -->
+    <section class="pocket-panel" data-pocket-panel="cheatsheet" hidden>
+      <div class="pocket-section-head">
+        <h3>📖 Linux Pocket Cheat Sheet</h3>
+        <span class="pl-badge" id="pl-cs-count">{LINUX_CHEAT_SHEET.length}/{LINUX_CHEAT_SHEET.length}</span>
+      </div>
+
+      <label class="pl-field">
+        <span>Search systemd, networking, awk, sed, grep, storage...</span>
+        <input
+          type="text"
+          id="pl-cs-search"
+          placeholder="e.g. ss, journalctl, awk sum, sed -i, rsync..."
+          autocomplete="off"
+          spellcheck="false"
+        />
+      </label>
+
+      <div class="pocket-chips pl-cat-row" id="pl-cs-cats">
+        {cheatCategories.map((cat, idx) => (
+          <button
+            type="button"
+            class:list={['pocket-chip', idx === 0 && 'pl-chip-active']}
+            data-cs-cat={cat}
+          >
+            {cat}
+          </button>
+        ))}
+      </div>
+
+      <div id="pl-cs-list" class="pl-cs-list"></div>
+    </section>
+
+    <!-- TAB 0C: WAVE 3 UNIFIED COMMAND BUILDER (chmod / cron / systemd) -->
+    <section class="pocket-panel" data-pocket-panel="build" hidden>
+      <div class="pocket-section-head">
+        <h3>🛠 Interactive Command Builder</h3>
+        <span class="pl-badge" id="pl-bld-active-badge">CHMOD · 0755</span>
+      </div>
+
+      <div class="pl-bld-switcher" role="tablist" aria-label="Command builder sub-tools">
+        <button type="button" role="tab" aria-selected="true" class="pl-bld-subbtn active" data-bld-sub="chmod">
+          🔐 chmod
+        </button>
+        <button type="button" role="tab" aria-selected="false" class="pl-bld-subbtn" data-bld-sub="cron">
+          ⏰ cron
+        </button>
+        <button type="button" role="tab" aria-selected="false" class="pl-bld-subbtn" data-bld-sub="systemd">
+          ⚙️ systemd
+        </button>
+      </div>
+
+      <!-- SUB-TOOL 1: VISUAL OWNER / GROUP / OTHER CHMOD MATRIX -->
+      <div class="pl-bld-pane" data-bld-pane="chmod">
+        <div class="pocket-chips pl-cat-row">
+          <button type="button" class="pocket-chip" data-bld-chmod-preset="0755">0755 Script</button>
+          <button type="button" class="pocket-chip" data-bld-chmod-preset="0644">0644 Config</button>
+          <button type="button" class="pocket-chip" data-bld-chmod-preset="0600">0600 SSH Key</button>
+          <button type="button" class="pocket-chip" data-bld-chmod-preset="0750">0750 Team</button>
+          <button type="button" class="pocket-chip" data-bld-chmod-preset="1777">1777 Sticky</button>
+        </div>
+
+        <div class="pl-matrix" role="group" aria-label="chmod permission matrix">
+          <div class="pl-matrix-head">
+            <span>Scope</span>
+            <span>Read (4)</span>
+            <span>Write (2)</span>
+            <span>Exec (1)</span>
+          </div>
+          <div class="pl-matrix-row">
+            <span class="pl-matrix-role">Owner (u)</span>
+            <button type="button" class="pl-bit-tile on" data-bld-bit="owner-4" aria-pressed="true">r · 4</button>
+            <button type="button" class="pl-bit-tile on" data-bld-bit="owner-2" aria-pressed="true">w · 2</button>
+            <button type="button" class="pl-bit-tile on" data-bld-bit="owner-1" aria-pressed="true">x · 1</button>
+          </div>
+          <div class="pl-matrix-row">
+            <span class="pl-matrix-role">Group (g)</span>
+            <button type="button" class="pl-bit-tile on" data-bld-bit="group-4" aria-pressed="true">r · 4</button>
+            <button type="button" class="pl-bit-tile" data-bld-bit="group-2" aria-pressed="false">w · 2</button>
+            <button type="button" class="pl-bit-tile on" data-bld-bit="group-1" aria-pressed="true">x · 1</button>
+          </div>
+          <div class="pl-matrix-row">
+            <span class="pl-matrix-role">Other (o)</span>
+            <button type="button" class="pl-bit-tile on" data-bld-bit="other-4" aria-pressed="true">r · 4</button>
+            <button type="button" class="pl-bit-tile" data-bld-bit="other-2" aria-pressed="false">w · 2</button>
+            <button type="button" class="pl-bit-tile on" data-bld-bit="other-1" aria-pressed="true">x · 1</button>
+          </div>
+        </div>
+
+        <div class="pl-special-row pl-bld-special">
+          <span class="pl-label">Special:</span>
+          <button type="button" class="pocket-chip" data-bld-bit="special-4" aria-pressed="false">SUID (4)</button>
+          <button type="button" class="pocket-chip" data-bld-bit="special-2" aria-pressed="false">SGID (2)</button>
+          <button type="button" class="pocket-chip" data-bld-bit="special-1" aria-pressed="false">Sticky (1)</button>
+        </div>
+
+        <label class="pl-field">
+          <span>Target File / Directory</span>
+          <input type="text" id="pl-bld-chmod-target" value="deploy.sh" spellcheck="false" autocomplete="off" />
+        </label>
+
+        <div class="pl-output-cards">
+          <div class="pl-stat">
+            <span>Octal Mode</span>
+            <strong id="pl-bld-chmod-octal" class="pl-gold">0755</strong>
+          </div>
+          <div class="pl-stat">
+            <span>Symbolic</span>
+            <strong id="pl-bld-chmod-sym" class="pl-emerald">rwxr-xr-x</strong>
+          </div>
+        </div>
+
+        <div class="pl-cmd-box">
+          <code id="pl-bld-chmod-cmd">chmod 0755 deploy.sh</code>
+          <button type="button" class="pocket-copy-btn" data-copy-target="pl-bld-chmod-cmd">Copy</button>
+        </div>
+        <div class="pl-cmd-box">
+          <code id="pl-bld-chmod-symcmd">chmod u=rwx,g=rx,o=rx deploy.sh</code>
+          <button type="button" class="pocket-copy-btn" data-copy-target="pl-bld-chmod-symcmd">Copy</button>
+        </div>
+        <p class="pl-hint" id="pl-bld-chmod-note">Standard executable script or directory: Owner rwx, Group &amp; Others r-x.</p>
+      </div>
+
+      <!-- SUB-TOOL 2: 5-FIELD CRON SCHEDULE BUILDER + NEXT 5 SIMULATED RUNS -->
+      <div class="pl-bld-pane" data-bld-pane="cron" hidden>
+        <div class="pocket-chips pl-cat-row">
+          <button type="button" class="pocket-chip" data-bld-cron-preset="*/15 * * * *">Every 15m</button>
+          <button type="button" class="pocket-chip" data-bld-cron-preset="0 2 * * *">Nightly 02:00</button>
+          <button type="button" class="pocket-chip" data-bld-cron-preset="30 9 * * 1-5">Weekdays 09:30</button>
+          <button type="button" class="pocket-chip" data-bld-cron-preset="0 0 * * 0">Sun 00:00</button>
+          <button type="button" class="pocket-chip" data-bld-cron-preset="0 4 1 * *">1st @ 04:00</button>
+        </div>
+
+        <div class="pl-bld-cron-grid">
+          <label class="pl-bld-cfield">
+            <span>MIN</span>
+            <input type="text" id="pl-bld-c0" value="*/15" aria-label="Cron minute field" spellcheck="false" />
+          </label>
+          <label class="pl-bld-cfield">
+            <span>HOUR</span>
+            <input type="text" id="pl-bld-c1" value="*" aria-label="Cron hour field" spellcheck="false" />
+          </label>
+          <label class="pl-bld-cfield">
+            <span>DOM</span>
+            <input type="text" id="pl-bld-c2" value="*" aria-label="Cron day of month field" spellcheck="false" />
+          </label>
+          <label class="pl-bld-cfield">
+            <span>MON</span>
+            <input type="text" id="pl-bld-c3" value="*" aria-label="Cron month field" spellcheck="false" />
+          </label>
+          <label class="pl-bld-cfield">
+            <span>DOW</span>
+            <input type="text" id="pl-bld-c4" value="*" aria-label="Cron day of week field" spellcheck="false" />
+          </label>
+        </div>
+
+        <label class="pl-field">
+          <span>Command to Schedule</span>
+          <input type="text" id="pl-bld-cron-job" value="/usr/local/bin/backup.sh" spellcheck="false" autocomplete="off" />
+        </label>
+
+        <div class="pl-card">
+          <span class="pl-card-label">Human-Readable Schedule</span>
+          <p id="pl-bld-cron-human" class="pl-cron-human">Every 15 minutes, every day.</p>
+        </div>
+
+        <div class="pl-card">
+          <span class="pl-card-label">Next 5 Exact Simulated Run Timestamps</span>
+          <ol id="pl-bld-cron-runs" class="pl-bld-runs"></ol>
+        </div>
+
+        <div class="pl-cmd-box">
+          <code id="pl-bld-cron-cmd">*/15 * * * * /usr/local/bin/backup.sh</code>
+          <button type="button" class="pocket-copy-btn" data-copy-target="pl-bld-cron-cmd">Copy</button>
+        </div>
+      </div>
+
+      <!-- SUB-TOOL 3: SYSTEMD SERVICE UNIT GENERATOR -->
+      <div class="pl-bld-pane" data-bld-pane="systemd" hidden>
+        <div class="pl-form-grid">
+          <label class="pl-field">
+            <span>Unit Name</span>
+            <input type="text" id="pl-bld-sd-name" value="telemetry-agent" spellcheck="false" />
+          </label>
+          <label class="pl-field">
+            <span>User</span>
+            <input type="text" id="pl-bld-sd-user" value="www-data" spellcheck="false" />
+          </label>
+          <label class="pl-field pl-span-2">
+            <span>ExecStart</span>
+            <input type="text" id="pl-bld-sd-exec" value="/usr/bin/python3 /opt/telemetry/agent.py" spellcheck="false" />
+          </label>
+          <label class="pl-field">
+            <span>Restart</span>
+            <select id="pl-bld-sd-restart">
+              <option value="on-failure" selected>on-failure</option>
+              <option value="always">always</option>
+              <option value="on-abnormal">on-abnormal</option>
+              <option value="no">no</option>
+            </select>
+          </label>
+          <label class="pl-field pl-checkbox-field">
+            <span>Sandbox</span>
+            <span class="pl-toggle-wrap">
+              <input type="checkbox" id="pl-bld-sd-harden" checked />
+              <span>Hardened</span>
+            </span>
+          </label>
+        </div>
+
+        <div class="pl-pre-head">
+          <span id="pl-bld-sd-path">/etc/systemd/system/telemetry-agent.service</span>
+          <button type="button" class="pocket-copy-btn" data-copy-target="pl-bld-sd-unit">Copy .service</button>
+        </div>
+        <pre class="pl-code-out" id="pl-bld-sd-unit"></pre>
+
+        <div class="pl-pre-head" style="margin-top: 0.65rem;">
+          <span>systemctl Deploy &amp; Verify Commands</span>
+          <button type="button" class="pocket-copy-btn" data-copy-target="pl-bld-sd-cmds">Copy Commands</button>
+        </div>
+        <pre class="pl-code-out pl-cyan-pre" id="pl-bld-sd-cmds"></pre>
+      </div>
+    </section>
+
+    <!-- TAB 1: CHMOD CALCULATOR -->
+    <section class="pocket-panel active" data-pocket-panel="chmod">
+      <div class="pocket-section-head">
+        <h3>Octal &amp; Symbolic <code>chmod</code> Matrix</h3>
+        <div class="pocket-chips">
+          <button type="button" class="pocket-chip" data-pl-chmod-preset="0755">755</button>
+          <button type="button" class="pocket-chip" data-pl-chmod-preset="0644">644</button>
+          <button type="button" class="pocket-chip" data-pl-chmod-preset="0600">600</button>
+          <button type="button" class="pocket-chip" data-pl-chmod-preset="0750">750</button>
+          <button type="button" class="pocket-chip" data-pl-chmod-preset="1777">1777</button>
+        </div>
+      </div>
+
+      <div class="pl-chmod-grid">
+        <div class="pl-chmod-col">
+          <h4>Owner (u)</h4>
+          <label><input type="checkbox" data-pl-bit="u-4" checked /> Read (4)</label>
+          <label><input type="checkbox" data-pl-bit="u-2" checked /> Write (2)</label>
+          <label><input type="checkbox" data-pl-bit="u-1" checked /> Exec (1)</label>
+        </div>
+        <div class="pl-chmod-col">
+          <h4>Group (g)</h4>
+          <label><input type="checkbox" data-pl-bit="g-4" checked /> Read (4)</label>
+          <label><input type="checkbox" data-pl-bit="g-2" /> Write (2)</label>
+          <label><input type="checkbox" data-pl-bit="g-1" checked /> Exec (1)</label>
+        </div>
+        <div class="pl-chmod-col">
+          <h4>Other (o)</h4>
+          <label><input type="checkbox" data-pl-bit="o-4" checked /> Read (4)</label>
+          <label><input type="checkbox" data-pl-bit="o-2" /> Write (2)</label>
+          <label><input type="checkbox" data-pl-bit="o-1" checked /> Exec (1)</label>
+        </div>
+      </div>
+
+      <div class="pl-special-row">
+        <span class="pl-label">Special Bits:</span>
+        <label><input type="checkbox" data-pl-bit="s-4" /> SUID (4)</label>
+        <label><input type="checkbox" data-pl-bit="s-2" /> SGID (2)</label>
+        <label><input type="checkbox" data-pl-bit="s-1" /> Sticky (1)</label>
+      </div>
+
+      <div class="pl-output-cards">
+        <div class="pl-stat">
+          <span>Octal</span>
+          <strong id="pl-chmod-octal" class="pl-gold">0755</strong>
+        </div>
+        <div class="pl-stat">
+          <span>Symbolic</span>
+          <strong id="pl-chmod-sym" class="pl-emerald">-rwxr-xr-x</strong>
+        </div>
+      </div>
+
+      <div class="pl-cmd-box">
+        <code id="pl-chmod-cmd">chmod 755 script.sh</code>
+        <button type="button" class="pocket-copy-btn" data-copy-target="pl-chmod-cmd">Copy</button>
+      </div>
+      <p class="pl-hint" id="pl-chmod-note">Executable script/directory default: Owner rwx, Group &amp; Others r-x.</p>
+    </section>
+
+    <!-- TAB 2: CRON SCHEDULE HUMANIZER -->
+    <section class="pocket-panel" data-pocket-panel="cron" hidden>
+      <div class="pocket-section-head">
+        <h3><code>cron</code> Schedule Humanizer</h3>
+        <div class="pocket-chips">
+          <button type="button" class="pocket-chip" data-cron-preset="*/15 * * * *">Every 15m</button>
+          <button type="button" class="pocket-chip" data-cron-preset="0 2 * * *">Daily 02:00</button>
+          <button type="button" class="pocket-chip" data-cron-preset="30 9 * * 1-5">Weekdays 9:30</button>
+          <button type="button" class="pocket-chip" data-cron-preset="0 0 * * 0">Sun Midnight</button>
+          <button type="button" class="pocket-chip" data-cron-preset="0 4 1 * *">1st @ 04:00</button>
+        </div>
+      </div>
+
+      <label class="pl-field">
+        <span>5-Field Cron Expression (min hr dom mon dow)</span>
+        <input type="text" id="pl-cron-input" value="*/15 * * * *" spellcheck="false" autocomplete="off" />
+      </label>
+
+      <div class="pl-cron-parts" id="pl-cron-parts">
+        <div><span>MIN</span><strong id="pl-cron-f0">*/15</strong></div>
+        <div><span>HOUR</span><strong id="pl-cron-f1">*</strong></div>
+        <div><span>DOM</span><strong id="pl-cron-f2">*</strong></div>
+        <div><span>MON</span><strong id="pl-cron-f3">*</strong></div>
+        <div><span>DOW</span><strong id="pl-cron-f4">*</strong></div>
+      </div>
+
+      <div class="pl-card">
+        <span class="pl-card-label">Human Schedule</span>
+        <p id="pl-cron-human" class="pl-cron-human">Every 15 minutes, every hour, every day.</p>
+      </div>
+
+      <div class="pl-card">
+        <span class="pl-card-label">Next 3 Scheduled Runs (Local Time)</span>
+        <ul id="pl-cron-next" class="pl-next-list"></ul>
+      </div>
+
+      <div class="pl-cmd-box">
+        <code id="pl-cron-cmd">(crontab -l 2&gt;/dev/null; echo "*/15 * * * * /usr/local/bin/backup.sh") | crontab -</code>
+        <button type="button" class="pocket-copy-btn" data-copy-target="pl-cron-cmd">Copy</button>
+      </div>
+    </section>
+
+    <!-- TAB 3: SYSTEMD UNIT GENERATOR -->
+    <section class="pocket-panel" data-pocket-panel="systemd" hidden>
+      <div class="pocket-section-head">
+        <h3><code>systemd</code> Service Unit Generator</h3>
+      </div>
+
+      <div class="pl-form-grid">
+        <label class="pl-field">
+          <span>Service Name</span>
+          <input type="text" id="pl-sd-name" value="api-worker" />
+        </label>
+        <label class="pl-field">
+          <span>Run As User</span>
+          <input type="text" id="pl-sd-user" value="www-data" />
+        </label>
+        <label class="pl-field pl-span-2">
+          <span>Description</span>
+          <input type="text" id="pl-sd-desc" value="Production API Background Worker" />
+        </label>
+        <label class="pl-field pl-span-2">
+          <span>WorkingDirectory</span>
+          <input type="text" id="pl-sd-dir" value="/opt/api-worker" />
+        </label>
+        <label class="pl-field pl-span-2">
+          <span>ExecStart Command</span>
+          <input type="text" id="pl-sd-exec" value="/usr/bin/node /opt/api-worker/server.js" />
+        </label>
+        <label class="pl-field">
+          <span>Restart Policy</span>
+          <select id="pl-sd-restart">
+            <option value="on-failure" selected>on-failure</option>
+            <option value="always">always</option>
+            <option value="no">no</option>
+          </select>
+        </label>
+        <label class="pl-field pl-checkbox-field">
+          <span>Hardening Sandbox</span>
+          <span class="pl-toggle-wrap">
+            <input type="checkbox" id="pl-sd-harden" checked />
+            <span>NoNewPrivileges + ProtectSystem</span>
+          </span>
+        </label>
+      </div>
+
+      <div class="pl-pre-head">
+        <span id="pl-sd-path">/etc/systemd/system/api-worker.service</span>
+        <button type="button" class="pocket-copy-btn" data-copy-target="pl-sd-output">Copy Unit</button>
+      </div>
+      <pre class="pl-code-out" id="pl-sd-output"></pre>
+
+      <div class="pl-cmd-box">
+        <code id="pl-sd-deploy">sudo systemctl daemon-reload &amp;&amp; sudo systemctl enable --now api-worker</code>
+        <button type="button" class="pocket-copy-btn" data-copy-target="pl-sd-deploy">Copy</button>
+      </div>
+    </section>
+
+    <!-- TAB 4: INTERACTIVE CLI COMMAND DRILL -->
+    <section class="pocket-panel" data-pocket-panel="drill" hidden>
+      <div class="pocket-section-head">
+        <h3>Interactive CLI Command Drill</h3>
+        <span class="pl-badge" id="pl-drill-counter">1 / 15</span>
+      </div>
+
+      <div class="pl-card pl-drill-card">
+        <span class="pl-card-label" id="pl-drill-cat">PERMISSIONS</span>
+        <p class="pl-drill-prompt" id="pl-drill-prompt">Lock down your SSH private key so only the owner can read and write it.</p>
+        <div class="pl-drill-input-row">
+          <span class="pl-prompt-sym">$</span>
+          <input
+            type="text"
+            id="pl-drill-input"
+            placeholder="Type Linux command..."
+            autocomplete="off"
+            spellcheck="false"
+          />
+        </div>
+        <div class="pl-drill-actions">
+          <button type="button" class="pl-btn-primary" id="pl-drill-run">Verify (+20 XP)</button>
+          <button type="button" class="pl-btn-ghost" id="pl-drill-hint-btn">Hint</button>
+          <button type="button" class="pl-btn-ghost" id="pl-drill-reveal-btn">Answer</button>
+          <button type="button" class="pl-btn-ghost" id="pl-drill-next-btn">Next →</button>
+        </div>
+        <p class="pl-hint" id="pl-drill-hint" hidden></p>
+        <pre class="pl-code-out pl-drill-out" id="pl-drill-output">Type a command and press Enter or Verify.</pre>
+      </div>
+    </section>
+
+    <!-- TAB 5: PERSISTENT 30-DAY PROGRESS & BACKUP -->
+    <section class="pocket-panel" data-pocket-panel="progress" hidden>
+      <div class="pocket-section-head">
+        <h3>30-Day Progress &amp; Streak</h3>
+        <span class="pl-badge" id="pl-prog-summary">0/30 Days</span>
+      </div>
+
+      <div class="pl-output-cards pl-stats-3">
+        <div class="pl-stat">
+          <span>Total XP</span>
+          <strong id="pl-prog-xp" class="pl-gold">0</strong>
+        </div>
+        <div class="pl-stat">
+          <span>Streak</span>
+          <strong id="pl-prog-streak" class="pl-emerald">1 day</strong>
+        </div>
+        <div class="pl-stat">
+          <span>CLI Drills</span>
+          <strong id="pl-prog-drills" class="pl-cyan">0</strong>
+        </div>
+      </div>
+
+      <p class="pl-hint">Tap any day below to mark/unmark completion (saved locally across all pages).</p>
+      <div class="pl-days-grid" id="pl-days-grid">
+        {Array.from({ length: totalDays }, (_, i) => (
+          <button type="button" class="pl-day-cell" data-pl-day-toggle={i + 1}>
+            D{String(i + 1).padStart(2, '0')}
+          </button>
+        ))}
+      </div>
+
+      <div class="pl-backup-row">
+        <button type="button" class="pl-btn-ghost" id="pl-export-btn">⬇ Export Progress JSON</button>
+        <button type="button" class="pl-btn-danger" id="pl-reset-btn">Reset Progress</button>
+      </div>
+      <p class="pl-hint" id="pl-backup-msg"></p>
+    </section>
+  </div>
+</aside>
+
+<script>
+  import { LINUX_DRILL_CARDS, LINUX_CHEAT_SHEET } from '../data/linuxToolkit';
+  import {
+    computeChmod,
+    parseOctalToBits,
+    simulateCronSchedule,
+    generateSystemdUnit,
+    type ChmodBits,
+  } from '../lib/linuxBuilders';
+
+  const COURSE_KEY = 'linux30-course-progress-v1';
+  const TELEMETRY_KEY = 'linux30-dojo-telemetry-v2';
+  const COMMUTE_KEY = 'linux30-commute-sm2-v1';
+
+  interface Sm2Card {
+    box: number;
+    reps: number;
+    intervalDays: number;
+    easeFactor: number;
+    nextReviewAt: number;
+    lapses: number;
+  }
+
+  interface CommuteState {
+    cards: Record<string, Sm2Card>;
+    totalReviewed: number;
+    totalCorrect: number;
+    drillXp: number;
+  }
+
+  function readCommuteState(): CommuteState {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(COMMUTE_KEY) || 'null');
+      if (parsed && typeof parsed === 'object') {
+        return {
+          cards: parsed.cards && typeof parsed.cards === 'object' ? parsed.cards : {},
+          totalReviewed: Number(parsed.totalReviewed) || 0,
+          totalCorrect: Number(parsed.totalCorrect) || 0,
+          drillXp: Number(parsed.drillXp) || 0,
+        };
+      }
+    } catch {
+      // ignore
+    }
+    return { cards: {}, totalReviewed: 0, totalCorrect: 0, drillXp: 0 };
+  }
+
+  function saveCommuteState(next: CommuteState) {
+    localStorage.setItem(COMMUTE_KEY, JSON.stringify(next));
+  }
+
+  function countDueCommuteCards(st: CommuteState, cat = 'All'): number {
+    const now = Date.now();
+    return LINUX_DRILL_CARDS.filter((c) => {
+      if (cat !== 'All' && c.category !== cat) return false;
+      const m = st.cards[c.id];
+      return !m || m.nextReviewAt <= now;
+    }).length;
+  }
+
+  function applyCommuteSm2(cardId: string, rating: 'again' | 'good' | 'easy'): number {
+    const prev = readCommuteState();
+    const existing: Sm2Card = prev.cards[cardId] ?? {
+      box: 1,
+      reps: 0,
+      intervalDays: 0,
+      easeFactor: 2.5,
+      nextReviewAt: 0,
+      lapses: 0,
+    };
+    const now = Date.now();
+    const dayMs = 86_400_000;
+    let nextCard: Sm2Card;
+    let xpDelta = 5;
+    let correct = false;
+
+    if (rating === 'again') {
+      nextCard = {
+        box: 1,
+        reps: 0,
+        intervalDays: 0,
+        easeFactor: Math.max(1.3, Number((existing.easeFactor - 0.2).toFixed(2))),
+        nextReviewAt: now + 60_000,
+        lapses: existing.lapses + 1,
+      };
+    } else if (rating === 'good') {
+      correct = true;
+      xpDelta = 15;
+      const reps = existing.reps + 1;
+      const intervalDays =
+        reps === 1 ? 1 : reps === 2 ? 3 : Math.max(4, Math.round(existing.intervalDays * existing.easeFactor));
+      nextCard = {
+        box: Math.min(5, existing.box + 1),
+        reps,
+        intervalDays,
+        easeFactor: existing.easeFactor,
+        nextReviewAt: now + intervalDays * dayMs,
+        lapses: existing.lapses,
+      };
+    } else {
+      correct = true;
+      xpDelta = 25;
+      const reps = existing.reps + 1;
+      const ef = Math.min(3.0, Number((existing.easeFactor + 0.15).toFixed(2)));
+      const intervalDays =
+        reps === 1 ? 4 : reps === 2 ? 8 : Math.max(10, Math.round(existing.intervalDays * ef * 1.25));
+      nextCard = {
+        box: Math.min(5, existing.box + 2),
+        reps,
+        intervalDays,
+        easeFactor: ef,
+        nextReviewAt: now + intervalDays * dayMs,
+        lapses: existing.lapses,
+      };
+    }
+
+    saveCommuteState({
+      cards: { ...prev.cards, [cardId]: nextCard },
+      totalReviewed: prev.totalReviewed + 1,
+      totalCorrect: prev.totalCorrect + (correct ? 1 : 0),
+      drillXp: prev.drillXp + xpDelta,
+    });
+    bumpActivity(xpDelta);
+    return xpDelta;
+  }
+
+  interface DojoTelemetry {
+    xp: number;
+    streak: number;
+    bestStreak: number;
+    lastActiveDate: string;
+    drillsSolved: string[];
+  }
+
+  function todayStr(): string {
+    return new Date().toISOString().slice(0, 10);
+  }
+
+  function readCourseProgress() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(COURSE_KEY) || 'null');
+      const completedDays: number[] = Array.isArray(parsed?.completedDays)
+        ? Array.from(
+            new Set(
+              parsed.completedDays
+                .map((n: unknown) => Number(n))
+                .filter((n: number) => Number.isInteger(n) && n >= 1 && n <= 30)
+            )
+          ).sort((a, b) => a - b)
+        : [];
+      return {
+        completedDays,
+        lastVisitedDay: Math.max(1, Math.min(30, Number(parsed?.lastVisitedDay) || 1)),
+        updatedAt: parsed?.updatedAt || new Date().toISOString(),
+      };
+    } catch {
+      return { completedDays: [] as number[], lastVisitedDay: 1, updatedAt: new Date().toISOString() };
+    }
+  }
+
+  function writeCourseProgress(completedDays: number[], lastVisitedDay?: number) {
+    const prev = readCourseProgress();
+    const next = {
+      completedDays: Array.from(new Set(completedDays)).sort((a, b) => a - b),
+      lastVisitedDay: lastVisitedDay ?? prev.lastVisitedDay,
+      updatedAt: new Date().toISOString(),
+    };
+    localStorage.setItem(COURSE_KEY, JSON.stringify(next));
+    return next;
+  }
+
+  function readTelemetry(): DojoTelemetry {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(TELEMETRY_KEY) || 'null');
+      if (parsed && typeof parsed.xp === 'number') {
+        return {
+          xp: parsed.xp,
+          streak: Math.max(1, Number(parsed.streak) || 1),
+          bestStreak: Math.max(1, Number(parsed.bestStreak) || 1),
+          lastActiveDate: parsed.lastActiveDate || todayStr(),
+          drillsSolved: Array.isArray(parsed.drillsSolved) ? parsed.drillsSolved : [],
+        };
+      }
+    } catch {
+      // ignore
+    }
+    return { xp: 0, streak: 1, bestStreak: 1, lastActiveDate: todayStr(), drillsSolved: [] };
+  }
+
+  function saveTelemetry(next: DojoTelemetry) {
+    localStorage.setItem(TELEMETRY_KEY, JSON.stringify(next));
+    window.dispatchEvent(new CustomEvent('linux30:progress-updated'));
+  }
+
+  function bumpActivity(xpDelta = 0, drillId?: string) {
+    const t = readTelemetry();
+    const today = todayStr();
+    if (t.lastActiveDate !== today) {
+      const prevMs = new Date(`${t.lastActiveDate}T00:00:00Z`).getTime();
+      const todayMs = new Date(`${today}T00:00:00Z`).getTime();
+      const diff = Math.round((todayMs - prevMs) / 86400000);
+      t.streak = diff === 1 ? t.streak + 1 : 1;
+      t.bestStreak = Math.max(t.bestStreak, t.streak);
+      t.lastActiveDate = today;
+    }
+    if (drillId && !t.drillsSolved.includes(drillId)) {
+      t.drillsSolved.push(drillId);
+      t.xp += xpDelta;
+    } else if (!drillId && xpDelta > 0) {
+      t.xp += xpDelta;
+    }
+    saveTelemetry(t);
+  }
+
+  function sumDayTerminalXp(): number {
+    let sum = 0;
+    try {
+      for (let d = 1; d <= 30; d++) {
+        const raw = localStorage.getItem(`linux30-day-${d}-terminal-state`);
+        if (!raw) continue;
+        const parsed = JSON.parse(raw);
+        if (typeof parsed?.xp === 'number') sum += parsed.xp;
+      }
+    } catch {
+      // ignore
+    }
+    return sum;
+  }
+
+  function getCurrentDayFromUrl(): number | null {
+    const m = window.location.pathname.match(/^\/day\/(\d+)/);
+    if (!m) return null;
+    const n = Number.parseInt(m[1], 10);
+    return n >= 1 && n <= 30 ? n : null;
+  }
+
+  // Cron Humanizer Engine
+  const MONTHS = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const DOWS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+  function parseCronPart(field: string, min: number, max: number): Set<number> | null {
+    const out = new Set<number>();
+    const chunks = field.split(',');
+    for (const chunk of chunks) {
+      const [rangePart, stepStr] = chunk.split('/');
+      const step = stepStr ? Number.parseInt(stepStr, 10) : 1;
+      if (!Number.isInteger(step) || step <= 0) return null;
+
+      let start = min;
+      let end = max;
+      if (rangePart !== '*') {
+        if (rangePart.includes('-')) {
+          const [a, b] = rangePart.split('-').map((x) => Number.parseInt(x, 10));
+          if (!Number.isInteger(a) || !Number.isInteger(b)) return null;
+          start = a;
+          end = b;
+        } else {
+          const v = Number.parseInt(rangePart, 10);
+          if (!Number.isInteger(v)) return null;
+          start = v;
+          end = stepStr ? max : v;
+        }
+      }
+      if (start < min || end > max || start > end) return null;
+      for (let v = start; v <= end; v += step) out.add(v);
+    }
+    return out;
+  }
+
+  function humanizeCron(expr: string): { valid: boolean; human: string; nextRuns: string[] } {
+    const parts = expr.trim().split(/\s+/);
+    if (parts.length !== 5) {
+      return { valid: false, human: 'Expected 5 space-separated fields: minute hour day-of-month month day-of-week.', nextRuns: [] };
+    }
+    const [m, h, dom, mon, dow] = parts;
+    const mSet = parseCronPart(m, 0, 59);
+    const hSet = parseCronPart(h, 0, 23);
+    const domSet = parseCronPart(dom, 1, 31);
+    const monSet = parseCronPart(mon, 1, 12);
+    const dowSet = parseCronPart(dow.replace(/7/g, '0'), 0, 6);
+    if (!mSet || !hSet || !domSet || !monSet || !dowSet) {
+      return { valid: false, human: 'Invalid field range or step syntax. Example: "*/15 * * * *" or "30 9 * * 1-5".', nextRuns: [] };
+    }
+
+    const describeTime = () => {
+      if (m === '*' && h === '*') return 'Every minute';
+      if (m.startsWith('*/') && h === '*') return `Every ${m.slice(2)} minutes`;
+      if (m === '0' && h === '*') return 'At the start of every hour';
+      if (h.startsWith('*/')) return `At minute ${m} past every ${h.slice(2)} hours`;
+      if (/^\d+$/.test(m) && /^\d+$/.test(h)) {
+        return `At ${h.padStart(2, '0')}:${m.padStart(2, '0')}`;
+      }
+      return `At minute ${m}, hour ${h}`;
+    };
+
+    const describeDays = () => {
+      const clauses: string[] = [];
+      if (dom !== '*') clauses.push(`on day ${dom} of the month`);
+      if (mon !== '*') {
+        const monTxt = /^\d+$/.test(mon) ? MONTHS[Number(mon)] || mon : mon;
+        clauses.push(`in ${monTxt}`);
+      }
+      if (dow !== '*') {
+        if (dow === '1-5') clauses.push('Monday through Friday');
+        else if (dow === '0,6' || dow === '6,0') clauses.push('on weekends');
+        else if (/^\d$/.test(dow)) clauses.push(`on ${DOWS[Number(dow) % 7]}`);
+        else clauses.push(`on weekday(s) ${dow}`);
+      }
+      return clauses.length > 0 ? clauses.join(', ') : 'every day';
+    };
+
+    // Compute next 3 matching timestamps (up to 60 days ahead)
+    const nextRuns: string[] = [];
+    const cursor = new Date();
+    cursor.setSeconds(0, 0);
+    cursor.setMinutes(cursor.getMinutes() + 1);
+    const maxIter = 60 * 24 * 60;
+    for (let i = 0; i < maxIter && nextRuns.length < 3; i++) {
+      if (
+        monSet.has(cursor.getMonth() + 1) &&
+        domSet.has(cursor.getDate()) &&
+        dowSet.has(cursor.getDay()) &&
+        hSet.has(cursor.getHours()) &&
+        mSet.has(cursor.getMinutes())
+      ) {
+        nextRuns.push(
+          cursor.toLocaleString(undefined, {
+            weekday: 'short',
+            month: 'short',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit',
+          })
+        );
+      }
+      cursor.setMinutes(cursor.getMinutes() + 1);
+    }
+
+    return {
+      valid: true,
+      human: `${describeTime()}, ${describeDays()}.`,
+      nextRuns,
+    };
+  }
+
+  const CLI_DRILLS = [
+    {
+      id: 'chmod-ssh',
+      cat: 'PERMISSIONS',
+      prompt: 'Lock down ~/.ssh/id_ed25519 so only the owner can read and write it.',
+      answer: 'chmod 600 ~/.ssh/id_ed25519',
+      match: /^chmod\s+(0?600|u=rw,go=)\s+~\/\.ssh\/id_ed25519$/,
+      hint: 'Use octal 600 (rw-------) with chmod on ~/.ssh/id_ed25519.',
+      out: 'Mode updated: -rw------- 1 zoth zoth 411 ~/.ssh/id_ed25519',
+    },
+    {
+      id: 'ss-ports',
+      cat: 'NETWORKING',
+      prompt: 'List all listening TCP/UDP sockets numerically with owning process info using ss.',
+      answer: 'ss -tulnp',
+      match: /^(sudo\s+)?ss\s+-[a-z]*t[a-z]*u[a-z]*l[a-z]*n|^(sudo\s+)?ss\s+-tulpen|^(sudo\s+)?ss\s+-tulnp/,
+      hint: 'Combine flags -t (tcp), -u (udp), -l (listening), -n (numeric), -p (processes).',
+      out: 'Netid State  Local Address:Port   Process\ntcp   LISTEN 0.0.0.0:22           users:(("sshd",pid=812))\ntcp   LISTEN 127.0.0.1:5432       users:(("postgres",pid=1140))',
+    },
+    {
+      id: 'find-logs',
+      cat: 'FILESYSTEM',
+      prompt: 'Find all .log files under /var/log.',
+      answer: 'find /var/log -name "*.log"',
+      match: /^find\s+\/var\/log\s+.*-i?name\s+['"]?\*\.log['"]?/,
+      hint: 'Use find /var/log -name "*.log" (optionally with -type f).',
+      out: '/var/log/auth.log\n/var/log/kern.log\n/var/log/dpkg.log',
+    },
+    {
+      id: 'tar-gz',
+      cat: 'ARCHIVES',
+      prompt: 'Create a gzip-compressed tar archive named backup.tar.gz from the /etc directory.',
+      answer: 'tar -czvf backup.tar.gz /etc',
+      match: /^(sudo\s+)?tar\s+-?c[zv]*f\s+backup\.tar\.gz\s+\/etc/,
+      hint: 'tar -czvf <archive.tar.gz> <source>',
+      out: 'tar: Removing leading `/` from member names\n/etc/hosts\n/etc/fstab\nArchive created: backup.tar.gz (1.4 MB)',
+    },
+    {
+      id: 'systemd-restart',
+      cat: 'SYSTEMD',
+      prompt: 'Restart the nginx service via systemctl.',
+      answer: 'sudo systemctl restart nginx',
+      match: /^(sudo\s+)?systemctl\s+restart\s+nginx(\.service)?$/,
+      hint: 'Use systemctl restart <service>.',
+      out: '● nginx.service - A high performance web server\n   Active: active (running) since just now',
+    },
+    {
+      id: 'journal-unit',
+      cat: 'LOGGING',
+      prompt: 'Inspect systemd journal logs specifically for the ssh service.',
+      answer: 'journalctl -u ssh',
+      match: /^(sudo\s+)?journalctl\s+.*-u\s+ssh(d)?(\.service)?/,
+      hint: 'Use journalctl with the -u <unit> flag.',
+      out: 'Dec 15 00:01:02 zoth-node sshd[812]: Server listening on 0.0.0.0 port 22.',
+    },
+    {
+      id: 'disk-free',
+      cat: 'STORAGE',
+      prompt: 'Check mounted filesystem disk space in human-readable sizes.',
+      answer: 'df -h',
+      match: /^df\s+-[a-z]*h/,
+      hint: 'df with the -h (human-readable) flag.',
+      out: 'Filesystem      Size  Used Avail Use% Mounted on\n/dev/nvme0n1p2  250G   84G  154G  36% /',
+    },
+    {
+      id: 'grep-recursive',
+      cat: 'TEXT PIPELINES',
+      prompt: 'Recursively search /etc for the word "PermitRootLogin".',
+      answer: 'grep -R "PermitRootLogin" /etc',
+      match: /^(sudo\s+)?grep\s+-[a-zA-Z]*[rR][a-zA-Z]*\s+['"]?PermitRootLogin['"]?\s+\/etc/,
+      hint: 'Use grep -R (or -rn) "PermitRootLogin" /etc.',
+      out: '/etc/ssh/sshd_config:34:PermitRootLogin no',
+    },
+    {
+      id: 'ip-addr',
+      cat: 'NETWORKING',
+      prompt: 'Show all network interfaces and IP addresses using iproute2.',
+      answer: 'ip addr',
+      match: /^ip\s+(a|addr|address)(\s+show)?$/,
+      hint: 'Modern replacement for ifconfig: ip addr (or ip a).',
+      out: '2: eth0: <BROADCAST,MULTICAST,UP>\n    inet 10.0.0.14/24 brd 10.0.0.255 scope global eth0',
+    },
+    {
+      id: 'du-sort',
+      cat: 'STORAGE',
+      prompt: 'Summarize human-readable sizes of all items in the current directory.',
+      answer: 'du -sh *',
+      match: /^du\s+-(sh|hs)\s+\*/,
+      hint: 'du -sh * summarizes (-s) in human sizes (-h).',
+      out: '12K\tscripts\n4.2M\tlogs\n128M\tdist',
+    },
+    {
+      id: 'ps-aux',
+      cat: 'PROCESSES',
+      prompt: 'Display a full snapshot of every running process across all users.',
+      answer: 'ps aux',
+      match: /^ps\s+(aux|-ef|-aux)$/,
+      hint: 'Classic BSD syntax: ps aux (or POSIX ps -ef).',
+      out: 'USER  PID %CPU %MEM COMMAND\nroot    1  0.0  0.1 /sbin/init\nzoth  942  0.2  0.4 /bin/bash',
+    },
+    {
+      id: 'cron-list',
+      cat: 'AUTOMATION',
+      prompt: 'List the current user’s scheduled cron jobs.',
+      answer: 'crontab -l',
+      match: /^crontab\s+-l$/,
+      hint: 'crontab with -l (list).',
+      out: '*/15 * * * * /usr/local/bin/healthcheck.sh',
+    },
+    {
+      id: 'iptables-list',
+      cat: 'SECURITY',
+      prompt: 'List active iptables firewall rules with numeric addresses and verbose counters.',
+      answer: 'sudo iptables -L -n -v',
+      match: /^(sudo\s+)?iptables\s+.*-L/,
+      hint: 'Use sudo iptables -L -n -v.',
+      out: 'Chain INPUT (policy DROP 0 packets)\npkts bytes target prot in  source     destination\n 412 31200 ACCEPT tcp  *   0.0.0.0/0  0.0.0.0/0 tcp dpt:22',
+    },
+    {
+      id: 'free-mem',
+      cat: 'TELEMETRY',
+      prompt: 'Inspect system RAM and swap memory usage in human-readable units.',
+      answer: 'free -h',
+      match: /^free\s+-[a-z]*h/,
+      hint: 'free with -h.',
+      out: '               total   used   free  available\nMem:            16Gi  4.8Gi  7.1Gi     10.8Gi',
+    },
+    {
+      id: 'tail-follow',
+      cat: 'LOGGING',
+      prompt: 'Stream new lines appended to /var/log/syslog in real time.',
+      answer: 'tail -f /var/log/syslog',
+      match: /^(sudo\s+)?tail\s+-[a-zA-Z]*f[a-zA-Z]*\s+\/var\/log\/syslog/,
+      hint: 'tail -f follows file growth live.',
+      out: 'Dec 15 00:02:11 zoth-node systemd[1]: Started Daily apt download activities.',
+    },
+  ];
+
+  function refreshGlobalProgressUI() {
+    const course = readCourseProgress();
+    const tele = readTelemetry();
+    const terminalXp = sumDayTerminalXp();
+    const totalXp = course.completedDays.length * 100 + tele.xp + terminalXp;
+    const pct = Math.round((course.completedDays.length / 30) * 100);
+
+    const daysEl = document.querySelector('[data-global-days]');
+    const xpEl = document.querySelector('[data-global-xp]');
+    const streakEl = document.querySelector('[data-global-streak]');
+    const barEl = document.querySelector<HTMLElement>('[data-global-bar]');
+    const progressEl = document.querySelector('[data-global-progressbar]');
+    const dueEl = document.querySelector('[data-global-due]');
+
+    if (daysEl) daysEl.textContent = `${course.completedDays.length}/30`;
+    if (xpEl) xpEl.textContent = String(totalXp);
+    if (streakEl) streakEl.textContent = String(tele.streak);
+    if (barEl) barEl.style.width = `${pct}%`;
+    if (progressEl) progressEl.setAttribute('aria-valuenow', String(pct));
+    if (dueEl) dueEl.textContent = String(countDueCommuteCards(readCommuteState()));
+
+    // Update current-day quick complete button if on /day/:id
+    const curDay = getCurrentDayFromUrl();
+    const completeBtn = document.querySelector<HTMLButtonElement>('[data-toggle-current-day]');
+    if (completeBtn) {
+      if (curDay) {
+        const isDone = course.completedDays.includes(curDay);
+        completeBtn.hidden = false;
+        completeBtn.classList.toggle('done', isDone);
+        completeBtn.textContent = isDone ? `✓ Day ${curDay} Done` : `✓ Mark Day ${curDay}`;
+      } else {
+        completeBtn.hidden = true;
+      }
+    }
+
+    // Update Progress tab inside Pocket Lab
+    const progSummary = document.getElementById('pl-prog-summary');
+    const progXp = document.getElementById('pl-prog-xp');
+    const progStreak = document.getElementById('pl-prog-streak');
+    const progDrills = document.getElementById('pl-prog-drills');
+    if (progSummary) progSummary.textContent = `${course.completedDays.length}/30 Days (${pct}%)`;
+    if (progXp) progXp.textContent = String(totalXp);
+    if (progStreak) progStreak.textContent = `${tele.streak} ${tele.streak === 1 ? 'day' : 'days'}`;
+    if (progDrills) progDrills.textContent = `${tele.drillsSolved.length}/${CLI_DRILLS.length}`;
+
+    document.querySelectorAll<HTMLButtonElement>('[data-pl-day-toggle]').forEach((btn) => {
+      const d = Number(btn.dataset.plDayToggle || 0);
+      btn.classList.toggle('done', course.completedDays.includes(d));
+    });
+  }
+
+  function initLinuxPocketLab() {
+    refreshGlobalProgressUI();
+
+    const drawer = document.querySelector<HTMLElement>('[data-pocket-drawer]');
+    const backdrop = document.querySelector<HTMLElement>('[data-pocket-backdrop]');
+    if (!drawer || !backdrop) return;
+
+    const activateTab = (target: string) => {
+      drawer.querySelectorAll<HTMLButtonElement>('[data-pocket-tab]').forEach((t) => {
+        const active = t.dataset.pocketTab === target;
+        t.classList.toggle('active', active);
+        t.setAttribute('aria-selected', String(active));
+      });
+      drawer.querySelectorAll<HTMLElement>('[data-pocket-panel]').forEach((panel) => {
+        const active = panel.dataset.pocketPanel === target;
+        panel.classList.toggle('active', active);
+        panel.hidden = !active;
+      });
+    };
+
+    const openDrawer = (tabName?: string) => {
+      if (tabName) activateTab(tabName);
+      drawer.classList.add('open');
+      drawer.setAttribute('aria-hidden', 'false');
+      backdrop.hidden = false;
+      backdrop.classList.add('open');
+      refreshGlobalProgressUI();
+    };
+    const closeDrawer = () => {
+      drawer.classList.remove('open');
+      drawer.setAttribute('aria-hidden', 'true');
+      backdrop.classList.remove('open');
+      setTimeout(() => {
+        if (!drawer.classList.contains('open')) backdrop.hidden = true;
+      }, 220);
+    };
+
+    document.querySelectorAll<HTMLButtonElement>('[data-open-pocket-lab]').forEach((btn) => {
+      if (btn.dataset.bound === 'true') return;
+      btn.dataset.bound = 'true';
+      btn.addEventListener('click', () => {
+        const preferred = btn.dataset.openPocketLab;
+        openDrawer(preferred && preferred !== '' ? preferred : undefined);
+      });
+    });
+
+    const closeBtn = drawer.querySelector<HTMLButtonElement>('[data-close-pocket-lab]');
+    if (closeBtn && closeBtn.dataset.bound !== 'true') {
+      closeBtn.dataset.bound = 'true';
+      closeBtn.addEventListener('click', closeDrawer);
+    }
+    if (backdrop.dataset.bound !== 'true') {
+      backdrop.dataset.bound = 'true';
+      backdrop.addEventListener('click', closeDrawer);
+    }
+
+    // Current day complete button in top telemetry strip
+    const toggleCurBtn = document.querySelector<HTMLButtonElement>('[data-toggle-current-day]');
+    if (toggleCurBtn && toggleCurBtn.dataset.bound !== 'true') {
+      toggleCurBtn.dataset.bound = 'true';
+      toggleCurBtn.addEventListener('click', () => {
+        const curDay = getCurrentDayFromUrl();
+        if (!curDay) return;
+        const course = readCourseProgress();
+        const set = new Set(course.completedDays);
+        if (set.has(curDay)) set.delete(curDay);
+        else set.add(curDay);
+        writeCourseProgress(Array.from(set), curDay);
+        bumpActivity(0);
+        refreshGlobalProgressUI();
+      });
+    }
+
+    // Tabs
+    drawer.querySelectorAll<HTMLButtonElement>('[data-pocket-tab]').forEach((tab) => {
+      if (tab.dataset.bound === 'true') return;
+      tab.dataset.bound = 'true';
+      tab.addEventListener('click', () => {
+        activateTab(tab.dataset.pocketTab || 'chmod');
+      });
+    });
+
+    // 0A. 5-Minute Commute Drill (SM-2 Flashcards + Rapid Quiz)
+    let cmMode: 'flashcards' | 'quiz' = 'flashcards';
+    let cmCat = 'All';
+    let cmPracticeAll = false;
+    let cmOffset = 0;
+    let cmSeconds = 300;
+    let cmTimerId: number | null = null;
+
+    const cmTimerBtn = document.getElementById('pl-cm-timer');
+    const updateTimerLabel = () => {
+      if (!cmTimerBtn) return;
+      const m = String(Math.floor(cmSeconds / 60)).padStart(2, '0');
+      const s = String(cmSeconds % 60).padStart(2, '0');
+      cmTimerBtn.textContent = `⏱ ${m}:${s}`;
+    };
+    const startCmTimer = () => {
+      if (cmTimerId !== null) return;
+      cmTimerId = window.setInterval(() => {
+        if (cmSeconds > 0) {
+          cmSeconds -= 1;
+          updateTimerLabel();
+        } else if (cmTimerId !== null) {
+          window.clearInterval(cmTimerId);
+          cmTimerId = null;
+        }
+      }, 1000);
+    };
+    if (cmTimerBtn && cmTimerBtn.dataset.bound !== 'true') {
+      cmTimerBtn.dataset.bound = 'true';
+      cmTimerBtn.addEventListener('click', () => {
+        if (cmTimerId !== null) {
+          window.clearInterval(cmTimerId);
+          cmTimerId = null;
+        } else {
+          if (cmSeconds === 0) cmSeconds = 300;
+          startCmTimer();
+        }
+      });
+    }
+
+    const renderCommuteDrill = () => {
+      const st = readCommuteState();
+      const filtered = cmCat === 'All' ? LINUX_DRILL_CARDS : LINUX_DRILL_CARDS.filter((c) => c.category === cmCat);
+      const now = Date.now();
+      const due = filtered.filter((c) => {
+        const m = st.cards[c.id];
+        return !m || m.nextReviewAt <= now;
+      });
+      const queue = cmPracticeAll || due.length === 0 ? filtered : due;
+      const card = queue.length > 0 ? queue[cmOffset % queue.length] : null;
+
+      const dueEl = document.getElementById('pl-cm-due');
+      const accEl = document.getElementById('pl-cm-acc');
+      const xpEl = document.getElementById('pl-cm-xp');
+      const caughtEl = document.getElementById('pl-cm-caughtup');
+      if (dueEl) dueEl.textContent = `${due.length}/${filtered.length}`;
+      if (accEl) {
+        const acc = st.totalReviewed > 0 ? Math.round((st.totalCorrect / st.totalReviewed) * 100) : 100;
+        accEl.textContent = `${acc}%`;
+      }
+      if (xpEl) xpEl.textContent = `+${st.drillXp}`;
+      if (caughtEl) caughtEl.hidden = !(due.length === 0 && !cmPracticeAll);
+
+      if (!card) return;
+      const box = st.cards[card.id]?.box ?? 1;
+      const catBadge = document.getElementById('pl-cm-cat-badge');
+      const boxEl = document.getElementById('pl-cm-box');
+      const promptEl = document.getElementById('pl-cm-prompt');
+      const codeEl = document.getElementById('pl-cm-code');
+      const flashArea = document.getElementById('pl-cm-flash-area');
+      const quizArea = document.getElementById('pl-cm-quiz-area');
+      const revealBtn = document.getElementById('pl-cm-reveal');
+      const ansBox = document.getElementById('pl-cm-answer-box');
+      const ansText = document.getElementById('pl-cm-answer');
+      const gotchaText = document.getElementById('pl-cm-gotcha');
+      const snipWrap = document.getElementById('pl-cm-snippet-wrap');
+      const snipEl = document.getElementById('pl-cm-snippet');
+
+      if (catBadge) catBadge.textContent = card.category.toUpperCase();
+      if (boxEl) boxEl.textContent = `Box ${box}/5 · ${(cmOffset % queue.length) + 1}/${queue.length}`;
+      if (promptEl) promptEl.textContent = card.prompt;
+      if (codeEl) {
+        if (card.code) {
+          codeEl.hidden = false;
+          codeEl.textContent = card.code;
+        } else {
+          codeEl.hidden = true;
+        }
+      }
+      if (ansText) ansText.textContent = card.answer;
+      if (gotchaText) gotchaText.textContent = `Gotcha: ${card.gotcha}`;
+      if (snipWrap && snipEl) {
+        if (card.snippet) {
+          snipWrap.hidden = false;
+          snipEl.textContent = card.snippet;
+        } else {
+          snipWrap.hidden = true;
+        }
+      }
+
+      if (flashArea && quizArea) {
+        flashArea.hidden = cmMode !== 'flashcards';
+        quizArea.hidden = cmMode !== 'quiz';
+      }
+      if (revealBtn && ansBox) {
+        revealBtn.hidden = false;
+        ansBox.hidden = true;
+      }
+
+      const choicesEl = document.getElementById('pl-cm-choices');
+      const quizFb = document.getElementById('pl-cm-quiz-feedback');
+      const quizExplain = document.getElementById('pl-cm-quiz-explain');
+      if (choicesEl && quizFb && quizExplain) {
+        quizFb.hidden = true;
+        choicesEl.innerHTML = '';
+        let answered = false;
+        card.choices.forEach((choice, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'pl-choice-btn';
+          btn.textContent = choice;
+          btn.addEventListener('click', () => {
+            if (answered) return;
+            answered = true;
+            startCmTimer();
+            const ok = idx === card.correctIndex;
+            applyCommuteSm2(card.id, ok ? 'good' : 'again');
+            choicesEl.querySelectorAll<HTMLButtonElement>('.pl-choice-btn').forEach((b, bIdx) => {
+              b.disabled = true;
+              if (bIdx === card.correctIndex) b.classList.add('correct');
+              else if (bIdx === idx) b.classList.add('wrong');
+            });
+            quizExplain.textContent = `${ok ? '✓ Correct (+15 XP) — ' : '✗ Review (+5 XP) — '}${card.answer}`;
+            quizFb.hidden = false;
+            refreshGlobalProgressUI();
+            const fresh = readCommuteState();
+            const dEl = document.getElementById('pl-cm-due');
+            const aEl = document.getElementById('pl-cm-acc');
+            const xEl = document.getElementById('pl-cm-xp');
+            if (dEl) dEl.textContent = `${countDueCommuteCards(fresh, cmCat)}/${filtered.length}`;
+            if (aEl) {
+              const acc = fresh.totalReviewed > 0 ? Math.round((fresh.totalCorrect / fresh.totalReviewed) * 100) : 100;
+              aEl.textContent = `${acc}%`;
+            }
+            if (xEl) xEl.textContent = `+${fresh.drillXp}`;
+          });
+          choicesEl.appendChild(btn);
+        });
+      }
+    };
+
+    drawer.querySelectorAll<HTMLButtonElement>('[data-cm-mode]').forEach((btn) => {
+      if (btn.dataset.bound === 'true') return;
+      btn.dataset.bound = 'true';
+      btn.addEventListener('click', () => {
+        cmMode = btn.dataset.cmMode === 'quiz' ? 'quiz' : 'flashcards';
+        drawer.querySelectorAll<HTMLButtonElement>('[data-cm-mode]').forEach((b) => {
+          b.classList.toggle('pl-chip-active', b.dataset.cmMode === cmMode);
+        });
+        renderCommuteDrill();
+      });
+    });
+
+    drawer.querySelectorAll<HTMLButtonElement>('[data-cm-cat]').forEach((btn) => {
+      if (btn.dataset.bound === 'true') return;
+      btn.dataset.bound = 'true';
+      btn.addEventListener('click', () => {
+        cmCat = btn.dataset.cmCat || 'All';
+        cmOffset = 0;
+        drawer.querySelectorAll<HTMLButtonElement>('[data-cm-cat]').forEach((b) => {
+          b.classList.toggle('pl-chip-active', b.dataset.cmCat === cmCat);
+        });
+        renderCommuteDrill();
+      });
+    });
+
+    const cmRevealBtn = document.getElementById('pl-cm-reveal');
+    if (cmRevealBtn && cmRevealBtn.dataset.bound !== 'true') {
+      cmRevealBtn.dataset.bound = 'true';
+      cmRevealBtn.addEventListener('click', () => {
+        startCmTimer();
+        cmRevealBtn.hidden = true;
+        const ansBox = document.getElementById('pl-cm-answer-box');
+        if (ansBox) ansBox.hidden = false;
+      });
+    }
+
+    drawer.querySelectorAll<HTMLButtonElement>('[data-cm-rate]').forEach((btn) => {
+      if (btn.dataset.bound === 'true') return;
+      btn.dataset.bound = 'true';
+      btn.addEventListener('click', () => {
+        const st = readCommuteState();
+        const filtered = cmCat === 'All' ? LINUX_DRILL_CARDS : LINUX_DRILL_CARDS.filter((c) => c.category === cmCat);
+        const now = Date.now();
+        const due = filtered.filter((c) => {
+          const m = st.cards[c.id];
+          return !m || m.nextReviewAt <= now;
+        });
+        const queue = cmPracticeAll || due.length === 0 ? filtered : due;
+        const card = queue.length > 0 ? queue[cmOffset % queue.length] : null;
+        if (!card) return;
+        const rating = (btn.dataset.cmRate as 'again' | 'good' | 'easy') || 'good';
+        applyCommuteSm2(card.id, rating);
+        cmOffset += 1;
+        refreshGlobalProgressUI();
+        renderCommuteDrill();
+      });
+    });
+
+    const cmQuizNext = document.getElementById('pl-cm-quiz-next');
+    if (cmQuizNext && cmQuizNext.dataset.bound !== 'true') {
+      cmQuizNext.dataset.bound = 'true';
+      cmQuizNext.addEventListener('click', () => {
+        cmOffset += 1;
+        renderCommuteDrill();
+      });
+    }
+
+    const cmPracticeBtn = document.getElementById('pl-cm-practice-all');
+    if (cmPracticeBtn && cmPracticeBtn.dataset.bound !== 'true') {
+      cmPracticeBtn.dataset.bound = 'true';
+      cmPracticeBtn.addEventListener('click', () => {
+        cmPracticeAll = true;
+        renderCommuteDrill();
+      });
+    }
+    renderCommuteDrill();
+
+    // 0B. Instant Searchable Linux Cheat Sheet
+    let csCat = 'All';
+    const csSearch = document.getElementById('pl-cs-search') as HTMLInputElement | null;
+    const csList = document.getElementById('pl-cs-list');
+    const csCount = document.getElementById('pl-cs-count');
+
+    const renderCheatSheet = () => {
+      if (!csList) return;
+      const q = (csSearch?.value || '').trim().toLowerCase();
+      const items = LINUX_CHEAT_SHEET.filter((item) => {
+        if (csCat !== 'All' && item.category !== csCat) return false;
+        if (!q) return true;
+        return (
+          item.title.toLowerCase().includes(q) ||
+          item.cmd.toLowerCase().includes(q) ||
+          item.description.toLowerCase().includes(q) ||
+          item.tags.some((t) => t.toLowerCase().includes(q))
+        );
+      });
+      if (csCount) csCount.textContent = `${items.length}/${LINUX_CHEAT_SHEET.length}`;
+      csList.innerHTML = '';
+      if (items.length === 0) {
+        const empty = document.createElement('p');
+        empty.className = 'pl-hint';
+        empty.textContent = `No Linux commands match "${q}".`;
+        csList.appendChild(empty);
+        return;
+      }
+      items.forEach((item) => {
+        const card = document.createElement('article');
+        card.className = 'pl-cs-item';
+
+        const head = document.createElement('div');
+        head.className = 'pl-cs-item-head';
+
+        const meta = document.createElement('div');
+        const catSpan = document.createElement('span');
+        catSpan.className = 'pl-cs-cat';
+        catSpan.textContent = item.category;
+        const titleEl = document.createElement('h4');
+        titleEl.className = 'pl-cs-title';
+        titleEl.textContent = item.title;
+        meta.appendChild(catSpan);
+        meta.appendChild(titleEl);
+
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.className = 'pl-cs-copy';
+        copyBtn.textContent = 'Copy';
+        copyBtn.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(item.cmd);
+          } catch {
+            // ignore
+          }
+          copyBtn.textContent = 'Copied!';
+          setTimeout(() => {
+            copyBtn.textContent = 'Copy';
+          }, 1300);
+        });
+
+        head.appendChild(meta);
+        head.appendChild(copyBtn);
+
+        const pre = document.createElement('pre');
+        pre.className = 'pl-cs-code';
+        const codeEl = document.createElement('code');
+        codeEl.textContent = item.cmd;
+        pre.appendChild(codeEl);
+
+        const desc = document.createElement('p');
+        desc.className = 'pl-cs-desc';
+        desc.textContent = item.description;
+
+        card.appendChild(head);
+        card.appendChild(pre);
+        card.appendChild(desc);
+        csList.appendChild(card);
+      });
+    };
+
+    if (csSearch && csSearch.dataset.bound !== 'true') {
+      csSearch.dataset.bound = 'true';
+      csSearch.addEventListener('input', renderCheatSheet);
+    }
+    drawer.querySelectorAll<HTMLButtonElement>('[data-cs-cat]').forEach((btn) => {
+      if (btn.dataset.bound === 'true') return;
+      btn.dataset.bound = 'true';
+      btn.addEventListener('click', () => {
+        csCat = btn.dataset.csCat || 'All';
+        drawer.querySelectorAll<HTMLButtonElement>('[data-cs-cat]').forEach((b) => {
+          b.classList.toggle('pl-chip-active', b.dataset.csCat === csCat);
+        });
+        renderCheatSheet();
+      });
+    });
+    renderCheatSheet();
+
+    // 0C. Wave 3 Unified Command Builder (chmod / cron / systemd)
+    let bldSub: 'chmod' | 'cron' | 'systemd' = 'chmod';
+    let bldBits: ChmodBits = { special: 0, owner: 7, group: 5, other: 5 };
+
+    const bldBadge = document.getElementById('pl-bld-active-badge');
+    const bldTargetInput = document.getElementById('pl-bld-chmod-target') as HTMLInputElement | null;
+
+    const activateBuildSub = (sub: 'chmod' | 'cron' | 'systemd') => {
+      bldSub = sub;
+      drawer.querySelectorAll<HTMLButtonElement>('[data-bld-sub]').forEach((b) => {
+        const isOn = b.dataset.bldSub === sub;
+        b.classList.toggle('active', isOn);
+        b.setAttribute('aria-selected', String(isOn));
+      });
+      drawer.querySelectorAll<HTMLElement>('[data-bld-pane]').forEach((pane) => {
+        pane.hidden = pane.dataset.bldPane !== sub;
+      });
+      syncBuildBadge();
+    };
+
+    const syncBuildBadge = () => {
+      if (!bldBadge) return;
+      if (bldSub === 'chmod') {
+        const res = computeChmod(bldBits, bldTargetInput?.value || 'deploy.sh');
+        bldBadge.textContent = `CHMOD · ${res.octal4}`;
+      } else if (bldSub === 'cron') {
+        const expr = [0, 1, 2, 3, 4]
+          .map((i) => ((document.getElementById(`pl-bld-c${i}`) as HTMLInputElement)?.value || '*').trim())
+          .join(' ');
+        bldBadge.textContent = `CRON · ${expr}`;
+      } else {
+        const nm = ((document.getElementById('pl-bld-sd-name') as HTMLInputElement)?.value || 'telemetry-agent').trim();
+        bldBadge.textContent = `SYSTEMD · ${nm}.service`;
+      }
+    };
+
+    const renderBuildChmod = () => {
+      const target = bldTargetInput?.value || 'deploy.sh';
+      const res = computeChmod(bldBits, target);
+
+      drawer.querySelectorAll<HTMLButtonElement>('[data-bld-bit]').forEach((btn) => {
+        const [scope, valStr] = (btn.dataset.bldBit || '').split('-');
+        const mask = Number(valStr) || 0;
+        const cur = bldBits[scope as keyof ChmodBits] ?? 0;
+        const isOn = Boolean(cur & mask);
+        btn.classList.toggle('on', isOn);
+        btn.classList.toggle('pl-chip-active', isOn && scope === 'special');
+        btn.setAttribute('aria-pressed', String(isOn));
+      });
+
+      const octEl = document.getElementById('pl-bld-chmod-octal');
+      const symEl = document.getElementById('pl-bld-chmod-sym');
+      const cmdEl = document.getElementById('pl-bld-chmod-cmd');
+      const symCmdEl = document.getElementById('pl-bld-chmod-symcmd');
+      const noteEl = document.getElementById('pl-bld-chmod-note');
+      if (octEl) octEl.textContent = res.octal4;
+      if (symEl) symEl.textContent = res.symbolic9;
+      if (cmdEl) cmdEl.textContent = res.command;
+      if (symCmdEl) symCmdEl.textContent = `chmod ${res.symbolicClause} ${target.trim() || 'deploy.sh'}`;
+      if (noteEl) {
+        noteEl.textContent = res.note;
+        noteEl.style.color =
+          res.risk === 'danger' ? 'var(--coral)' : res.risk === 'caution' ? 'var(--accent)' : 'var(--text-muted)';
+      }
+      if (bldSub === 'chmod') syncBuildBadge();
+    };
+
+    drawer.querySelectorAll<HTMLButtonElement>('[data-bld-sub]').forEach((btn) => {
+      if (btn.dataset.bound === 'true') return;
+      btn.dataset.bound = 'true';
+      btn.addEventListener('click', () => {
+        const next = btn.dataset.bldSub;
+        if (next === 'chmod' || next === 'cron' || next === 'systemd') {
+          activateBuildSub(next);
+        }
+      });
+    });
+
+    drawer.querySelectorAll<HTMLButtonElement>('[data-bld-bit]').forEach((btn) => {
+      if (btn.dataset.bound === 'true') return;
+      btn.dataset.bound = 'true';
+      btn.addEventListener('click', () => {
+        const [scope, valStr] = (btn.dataset.bldBit || '').split('-');
+        const mask = Number(valStr) || 0;
+        const key = scope as keyof ChmodBits;
+        if (key in bldBits) {
+          bldBits = { ...bldBits, [key]: bldBits[key] ^ mask };
+          renderBuildChmod();
+        }
+      });
+    });
+
+    drawer.querySelectorAll<HTMLButtonElement>('[data-bld-chmod-preset]').forEach((btn) => {
+      if (btn.dataset.bound === 'true') return;
+      btn.dataset.bound = 'true';
+      btn.addEventListener('click', () => {
+        bldBits = parseOctalToBits(btn.dataset.bldChmodPreset || '0755');
+        renderBuildChmod();
+      });
+    });
+
+    if (bldTargetInput && bldTargetInput.dataset.bound !== 'true') {
+      bldTargetInput.dataset.bound = 'true';
+      bldTargetInput.addEventListener('input', renderBuildChmod);
+    }
+    renderBuildChmod();
+
+    // Sub-tool 2: 5-Field Cron Builder (Next 5 Exact Simulated Runs)
+    const renderBuildCron = () => {
+      const fields = [0, 1, 2, 3, 4].map(
+        (i) => ((document.getElementById(`pl-bld-c${i}`) as HTMLInputElement)?.value || '*').trim()
+      );
+      const expr = fields.join(' ');
+      const job = ((document.getElementById('pl-bld-cron-job') as HTMLInputElement)?.value || '/usr/local/bin/backup.sh').trim();
+      const sim = simulateCronSchedule(expr, 5);
+
+      const humanEl = document.getElementById('pl-bld-cron-human');
+      const runsEl = document.getElementById('pl-bld-cron-runs');
+      const cmdEl = document.getElementById('pl-bld-cron-cmd');
+      if (humanEl) {
+        humanEl.textContent = sim.human;
+        humanEl.style.color = sim.valid ? 'var(--emerald)' : 'var(--coral)';
+      }
+      if (runsEl) {
+        runsEl.innerHTML = '';
+        if (sim.nextRuns.length === 0) {
+          const li = document.createElement('li');
+          li.textContent = 'Fix any invalid field above to simulate the next 5 run timestamps.';
+          runsEl.appendChild(li);
+        } else {
+          sim.nextRuns.forEach((run) => {
+            const li = document.createElement('li');
+            const ts = document.createElement('span');
+            ts.textContent = run.display;
+            const rel = document.createElement('em');
+            rel.textContent = run.relative;
+            li.appendChild(ts);
+            li.appendChild(rel);
+            runsEl.appendChild(li);
+          });
+        }
+      }
+      if (cmdEl) {
+        cmdEl.textContent = sim.valid ? `${sim.expression} ${job}` : `# Fix cron syntax: ${expr}`;
+      }
+      if (bldSub === 'cron') syncBuildBadge();
+    };
+
+    ['pl-bld-c0', 'pl-bld-c1', 'pl-bld-c2', 'pl-bld-c3', 'pl-bld-c4', 'pl-bld-cron-job'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el && el.dataset.bound !== 'true') {
+        el.dataset.bound = 'true';
+        el.addEventListener('input', renderBuildCron);
+      }
+    });
+
+    drawer.querySelectorAll<HTMLButtonElement>('[data-bld-cron-preset]').forEach((btn) => {
+      if (btn.dataset.bound === 'true') return;
+      btn.dataset.bound = 'true';
+      btn.addEventListener('click', () => {
+        const parts = (btn.dataset.bldCronPreset || '*/15 * * * *').split(/\s+/);
+        for (let i = 0; i < 5; i++) {
+          const inp = document.getElementById(`pl-bld-c${i}`) as HTMLInputElement | null;
+          if (inp) inp.value = parts[i] || '*';
+        }
+        renderBuildCron();
+      });
+    });
+    renderBuildCron();
+
+    // Sub-tool 3: systemd Unit Generator
+    const renderBuildSystemd = () => {
+      const name = (document.getElementById('pl-bld-sd-name') as HTMLInputElement)?.value || 'telemetry-agent';
+      const user = (document.getElementById('pl-bld-sd-user') as HTMLInputElement)?.value || 'www-data';
+      const execStart = (document.getElementById('pl-bld-sd-exec') as HTMLInputElement)?.value || '/usr/bin/python3 /opt/telemetry/agent.py';
+      const restart = ((document.getElementById('pl-bld-sd-restart') as HTMLSelectElement)?.value || 'on-failure') as
+        | 'on-failure'
+        | 'always'
+        | 'on-abnormal'
+        | 'no';
+      const hardened = Boolean((document.getElementById('pl-bld-sd-harden') as HTMLInputElement)?.checked);
+
+      const out = generateSystemdUnit({ name, user, execStart, restart, hardened });
+      const pathEl = document.getElementById('pl-bld-sd-path');
+      const unitEl = document.getElementById('pl-bld-sd-unit');
+      const cmdsEl = document.getElementById('pl-bld-sd-cmds');
+      if (pathEl) pathEl.textContent = out.unitPath;
+      if (unitEl) unitEl.textContent = out.unitFile;
+      if (cmdsEl) cmdsEl.textContent = out.systemctlCommands;
+      if (bldSub === 'systemd') syncBuildBadge();
+    };
+
+    ['pl-bld-sd-name', 'pl-bld-sd-user', 'pl-bld-sd-exec', 'pl-bld-sd-restart', 'pl-bld-sd-harden'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el && el.dataset.bound !== 'true') {
+        el.dataset.bound = 'true';
+        el.addEventListener('input', renderBuildSystemd);
+        el.addEventListener('change', renderBuildSystemd);
+      }
+    });
+    renderBuildSystemd();
+
+    // Support deep link ?pocket=build&sub=chmod|cron|systemd (and existing tabs)
+    const params = new URLSearchParams(window.location.search);
+    const urlPocket = params.get('pocket');
+    const urlSub = params.get('sub');
+    if (urlSub === 'chmod' || urlSub === 'cron' || urlSub === 'systemd') {
+      activateBuildSub(urlSub);
+    }
+    if (urlPocket && ['commute', 'cheatsheet', 'build', 'chmod', 'cron', 'systemd', 'drill', 'progress'].includes(urlPocket)) {
+      openDrawer(urlPocket);
+    }
+
+    // Copy buttons inside Pocket Lab
+    drawer.querySelectorAll<HTMLButtonElement>('[data-copy-target]').forEach((btn) => {
+      if (btn.dataset.bound === 'true') return;
+      btn.dataset.bound = 'true';
+      btn.addEventListener('click', async () => {
+        const id = btn.dataset.copyTarget || '';
+        const targetEl = document.getElementById(id);
+        const text = targetEl?.textContent || '';
+        if (!text) return;
+        try {
+          await navigator.clipboard.writeText(text);
+          const orig = btn.textContent;
+          btn.textContent = 'Copied!';
+          setTimeout(() => {
+            btn.textContent = orig;
+          }, 1200);
+        } catch {
+          // ignore
+        }
+      });
+    });
+
+    // 1. CHMOD calculator
+    const updatePocketChmod = () => {
+      const getVal = (prefix: string) =>
+        (drawer.querySelector<HTMLInputElement>(`[data-pl-bit="${prefix}-4"]`)?.checked ? 4 : 0) +
+        (drawer.querySelector<HTMLInputElement>(`[data-pl-bit="${prefix}-2"]`)?.checked ? 2 : 0) +
+        (drawer.querySelector<HTMLInputElement>(`[data-pl-bit="${prefix}-1"]`)?.checked ? 1 : 0);
+
+      const s = getVal('s');
+      const u = getVal('u');
+      const g = getVal('g');
+      const o = getVal('o');
+      const octal4 = `${s}${u}${g}${o}`;
+      const octalShort = s === 0 ? `${u}${g}${o}` : octal4;
+
+      const uExec = s & 4 ? (u & 1 ? 's' : 'S') : u & 1 ? 'x' : '-';
+      const gExec = s & 2 ? (g & 1 ? 's' : 'S') : g & 1 ? 'x' : '-';
+      const oExec = s & 1 ? (o & 1 ? 't' : 'T') : o & 1 ? 'x' : '-';
+      const sym =
+        '-' +
+        (u & 4 ? 'r' : '-') + (u & 2 ? 'w' : '-') + uExec +
+        (g & 4 ? 'r' : '-') + (g & 2 ? 'w' : '-') + gExec +
+        (o & 4 ? 'r' : '-') + (o & 2 ? 'w' : '-') + oExec;
+
+      const octEl = document.getElementById('pl-chmod-octal');
+      const symEl = document.getElementById('pl-chmod-sym');
+      const cmdEl = document.getElementById('pl-chmod-cmd');
+      const noteEl = document.getElementById('pl-chmod-note');
+      if (octEl) octEl.textContent = octal4;
+      if (symEl) symEl.textContent = sym;
+      if (cmdEl) cmdEl.textContent = `chmod ${octalShort} target_file`;
+      const notes: Record<string, string> = {
+        '0755': 'Standard executable script or public directory: Owner rwx, Group & Others r-x.',
+        '0644': 'Standard config/text file: Owner rw-, Group & Others r--.',
+        '0600': 'Private SSH key / secret file: Owner rw- only; zero access for everyone else.',
+        '0750': 'Team workspace: Owner full control, Group read/traverse, Others blocked.',
+        '1777': 'Sticky-bit shared directory (like /tmp): everyone can write, only file owners can delete.',
+      };
+      if (noteEl) {
+        noteEl.textContent =
+          notes[octal4] ||
+          `Special=${s}, Owner=${u}, Group=${g}, Other=${o} (${sym}).`;
+      }
+    };
+
+    drawer.querySelectorAll<HTMLInputElement>('[data-pl-bit]').forEach((cb) => {
+      if (cb.dataset.bound === 'true') return;
+      cb.dataset.bound = 'true';
+      cb.addEventListener('change', updatePocketChmod);
+    });
+    drawer.querySelectorAll<HTMLButtonElement>('[data-pl-chmod-preset]').forEach((btn) => {
+      if (btn.dataset.bound === 'true') return;
+      btn.dataset.bound = 'true';
+      btn.addEventListener('click', () => {
+        const p = (btn.dataset.plChmodPreset || '0755').padStart(4, '0');
+        ['s', 'u', 'g', 'o'].forEach((role, idx) => {
+          const digit = Number(p[idx] || 0);
+          [4, 2, 1].forEach((bit) => {
+            const box = drawer.querySelector<HTMLInputElement>(`[data-pl-bit="${role}-${bit}"]`);
+            if (box) box.checked = Boolean(digit & bit);
+          });
+        });
+        updatePocketChmod();
+      });
+    });
+    updatePocketChmod();
+
+    // 2. CRON Humanizer
+    const cronInput = document.getElementById('pl-cron-input') as HTMLInputElement | null;
+    const renderCron = () => {
+      if (!cronInput) return;
+      const val = cronInput.value.trim();
+      const parts = val.split(/\s+/);
+      for (let i = 0; i < 5; i++) {
+        const f = document.getElementById(`pl-cron-f${i}`);
+        if (f) f.textContent = parts[i] || '?';
+      }
+      const res = humanizeCron(val);
+      const humanEl = document.getElementById('pl-cron-human');
+      const nextEl = document.getElementById('pl-cron-next');
+      const cmdEl = document.getElementById('pl-cron-cmd');
+      if (humanEl) {
+        humanEl.textContent = res.human;
+        humanEl.style.color = res.valid ? 'var(--emerald)' : 'var(--coral)';
+      }
+      if (nextEl) {
+        nextEl.innerHTML = res.nextRuns.length
+          ? res.nextRuns.map((t) => `<li>${t}</li>`).join('')
+          : '<li>Fix expression syntax to compute upcoming runs.</li>';
+      }
+      if (cmdEl && res.valid) {
+        cmdEl.textContent = `(crontab -l 2>/dev/null; echo "${val} /usr/local/bin/job.sh") | crontab -`;
+      }
+    };
+    if (cronInput && cronInput.dataset.bound !== 'true') {
+      cronInput.dataset.bound = 'true';
+      cronInput.addEventListener('input', renderCron);
+    }
+    drawer.querySelectorAll<HTMLButtonElement>('[data-cron-preset]').forEach((btn) => {
+      if (btn.dataset.bound === 'true') return;
+      btn.dataset.bound = 'true';
+      btn.addEventListener('click', () => {
+        if (cronInput) {
+          cronInput.value = btn.dataset.cronPreset || '*/15 * * * *';
+          renderCron();
+        }
+      });
+    });
+    renderCron();
+
+    // 3. SYSTEMD Unit Generator
+    const sdIds = ['pl-sd-name', 'pl-sd-user', 'pl-sd-desc', 'pl-sd-dir', 'pl-sd-exec', 'pl-sd-restart', 'pl-sd-harden'];
+    const renderSystemd = () => {
+      const name = ((document.getElementById('pl-sd-name') as HTMLInputElement)?.value || 'my-service')
+        .trim()
+        .replace(/[^a-zA-Z0-9_.-]/g, '-');
+      const user = ((document.getElementById('pl-sd-user') as HTMLInputElement)?.value || 'root').trim();
+      const desc = ((document.getElementById('pl-sd-desc') as HTMLInputElement)?.value || 'Custom Linux Service').trim();
+      const dir = ((document.getElementById('pl-sd-dir') as HTMLInputElement)?.value || '/opt/app').trim();
+      const exec = ((document.getElementById('pl-sd-exec') as HTMLInputElement)?.value || '/usr/bin/env bash').trim();
+      const restart = (document.getElementById('pl-sd-restart') as HTMLSelectElement)?.value || 'on-failure';
+      const harden = (document.getElementById('pl-sd-harden') as HTMLInputElement)?.checked;
+
+      const lines = [
+        '[Unit]',
+        `Description=${desc}`,
+        'After=network-online.target',
+        'Wants=network-online.target',
+        '',
+        '[Service]',
+        'Type=simple',
+        `User=${user}`,
+        `WorkingDirectory=${dir}`,
+        `ExecStart=${exec}`,
+        `Restart=${restart}`,
+        'RestartSec=3',
+      ];
+      if (harden) {
+        lines.push('NoNewPrivileges=true', 'PrivateTmp=true', 'ProtectSystem=strict', `ReadWritePaths=${dir}`);
+      }
+      lines.push('', '[Install]', 'WantedBy=multi-user.target');
+
+      const outEl = document.getElementById('pl-sd-output');
+      const pathEl = document.getElementById('pl-sd-path');
+      const deployEl = document.getElementById('pl-sd-deploy');
+      if (outEl) outEl.textContent = lines.join('\n');
+      if (pathEl) pathEl.textContent = `/etc/systemd/system/${name}.service`;
+      if (deployEl) deployEl.textContent = `sudo systemctl daemon-reload && sudo systemctl enable --now ${name}`;
+    };
+    sdIds.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el && el.dataset.bound !== 'true') {
+        el.dataset.bound = 'true';
+        el.addEventListener('input', renderSystemd);
+        el.addEventListener('change', renderSystemd);
+      }
+    });
+    renderSystemd();
+
+    // 4. Interactive CLI Command Drill
+    let drillIdx = 0;
+    const renderDrill = () => {
+      const d = CLI_DRILLS[drillIdx % CLI_DRILLS.length];
+      const catEl = document.getElementById('pl-drill-cat');
+      const promptEl = document.getElementById('pl-drill-prompt');
+      const counterEl = document.getElementById('pl-drill-counter');
+      const hintEl = document.getElementById('pl-drill-hint');
+      const inputEl = document.getElementById('pl-drill-input') as HTMLInputElement | null;
+      const outEl = document.getElementById('pl-drill-output');
+      if (catEl) catEl.textContent = d.cat;
+      if (promptEl) promptEl.textContent = d.prompt;
+      if (counterEl) counterEl.textContent = `${(drillIdx % CLI_DRILLS.length) + 1} / ${CLI_DRILLS.length}`;
+      if (hintEl) {
+        hintEl.hidden = true;
+        hintEl.textContent = `Hint: ${d.hint}`;
+      }
+      if (inputEl) inputEl.value = '';
+      if (outEl) outEl.textContent = 'Type the matching Linux command and hit Verify.';
+    };
+
+    const runDrillCheck = () => {
+      const d = CLI_DRILLS[drillIdx % CLI_DRILLS.length];
+      const inputEl = document.getElementById('pl-drill-input') as HTMLInputElement | null;
+      const outEl = document.getElementById('pl-drill-output');
+      if (!inputEl || !outEl) return;
+      const typed = inputEl.value.trim().replace(/^[$#]\s*/, '').replace(/\s+/g, ' ');
+      if (!typed) {
+        outEl.textContent = 'Enter a command first, or tap Hint / Answer.';
+        return;
+      }
+      if (d.match.test(typed) || typed === d.answer) {
+        bumpActivity(20, d.id);
+        outEl.textContent = `✓ VERIFIED (+20 XP)\n$ ${typed}\n${d.out}`;
+        refreshGlobalProgressUI();
+      } else {
+        outEl.textContent = `✗ Not quite: "${typed}"\nTry checking the flags/path or tap Hint.`;
+      }
+    };
+
+    const runBtn = document.getElementById('pl-drill-run');
+    const hintBtn = document.getElementById('pl-drill-hint-btn');
+    const revealBtn = document.getElementById('pl-drill-reveal-btn');
+    const nextBtn = document.getElementById('pl-drill-next-btn');
+    const drillInput = document.getElementById('pl-drill-input') as HTMLInputElement | null;
+
+    if (runBtn && runBtn.dataset.bound !== 'true') {
+      runBtn.dataset.bound = 'true';
+      runBtn.addEventListener('click', runDrillCheck);
+    }
+    if (drillInput && drillInput.dataset.bound !== 'true') {
+      drillInput.dataset.bound = 'true';
+      drillInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          runDrillCheck();
+        }
+      });
+    }
+    if (hintBtn && hintBtn.dataset.bound !== 'true') {
+      hintBtn.dataset.bound = 'true';
+      hintBtn.addEventListener('click', () => {
+        const hintEl = document.getElementById('pl-drill-hint');
+        if (hintEl) hintEl.hidden = !hintEl.hidden;
+      });
+    }
+    if (revealBtn && revealBtn.dataset.bound !== 'true') {
+      revealBtn.dataset.bound = 'true';
+      revealBtn.addEventListener('click', () => {
+        const d = CLI_DRILLS[drillIdx % CLI_DRILLS.length];
+        if (drillInput) drillInput.value = d.answer;
+      });
+    }
+    if (nextBtn && nextBtn.dataset.bound !== 'true') {
+      nextBtn.dataset.bound = 'true';
+      nextBtn.addEventListener('click', () => {
+        drillIdx = (drillIdx + 1) % CLI_DRILLS.length;
+        renderDrill();
+      });
+    }
+    renderDrill();
+
+    // 5. Progress 30-day grid toggles + Export/Reset
+    drawer.querySelectorAll<HTMLButtonElement>('[data-pl-day-toggle]').forEach((btn) => {
+      if (btn.dataset.bound === 'true') return;
+      btn.dataset.bound = 'true';
+      btn.addEventListener('click', () => {
+        const d = Number(btn.dataset.plDayToggle || 0);
+        if (!d) return;
+        const course = readCourseProgress();
+        const set = new Set(course.completedDays);
+        if (set.has(d)) set.delete(d);
+        else set.add(d);
+        writeCourseProgress(Array.from(set));
+        bumpActivity(0);
+        refreshGlobalProgressUI();
+      });
+    });
+
+    const exportBtn = document.getElementById('pl-export-btn');
+    const resetBtn = document.getElementById('pl-reset-btn');
+    const backupMsg = document.getElementById('pl-backup-msg');
+
+    if (exportBtn && exportBtn.dataset.bound !== 'true') {
+      exportBtn.dataset.bound = 'true';
+      exportBtn.addEventListener('click', () => {
+        const payload = {
+          app: '30-days-of-Linux-Fundamentals',
+          exportedAt: new Date().toISOString(),
+          course: readCourseProgress(),
+          telemetry: readTelemetry(),
+          commuteDrill: readCommuteState(),
+        };
+        const json = JSON.stringify(payload, null, 2);
+        try {
+          const blob = new Blob([json], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `30-days-of-linux-progress-${todayStr()}.json`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        } catch {
+          void navigator.clipboard?.writeText(json).catch(() => {});
+        }
+        if (backupMsg) backupMsg.textContent = 'Progress JSON exported cleanly.';
+      });
+    }
+
+    if (resetBtn && resetBtn.dataset.bound !== 'true') {
+      resetBtn.dataset.bound = 'true';
+      let armed = false;
+      resetBtn.addEventListener('click', () => {
+        if (!armed) {
+          armed = true;
+          resetBtn.textContent = 'Tap Again to Confirm';
+          setTimeout(() => {
+            armed = false;
+            resetBtn.textContent = 'Reset Progress';
+          }, 3000);
+          return;
+        }
+        armed = false;
+        resetBtn.textContent = 'Reset Progress';
+        localStorage.removeItem(COURSE_KEY);
+        localStorage.removeItem(TELEMETRY_KEY);
+        localStorage.removeItem(COMMUTE_KEY);
+        for (let d = 1; d <= 30; d++) {
+          localStorage.removeItem(`linux30-day-${d}-terminal-state`);
+        }
+        refreshGlobalProgressUI();
+        renderCommuteDrill();
+        if (backupMsg) backupMsg.textContent = 'All saved Linux progress has been reset.';
+      });
+    }
+  }
+
+  window.addEventListener('linux30:progress-updated', refreshGlobalProgressUI);
+  document.addEventListener('DOMContentLoaded', initLinuxPocketLab);
+  document.addEventListener('astro:page-load', initLinuxPocketLab);
+</script>
+
+<style>
+  .dojo-progress-strip {
+    background: rgba(8, 12, 20, 0.94);
+    border-bottom: 1px solid rgba(245, 184, 46, 0.16);
+    padding: 0.48rem clamp(0.75rem, 2.4vw, 1.5rem);
+  }
+
+  .dojo-strip-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+  }
+
+  .dojo-strip-metrics {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .dojo-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text);
+    background: rgba(16, 22, 34, 0.9);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 0.18rem 0.52rem;
+    white-space: nowrap;
+  }
+
+  .dojo-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--emerald);
+  }
+
+  .dojo-pill-xp strong {
+    color: var(--accent);
+  }
+
+  .dojo-pill-streak strong {
+    color: #fb923c;
+  }
+
+  .dojo-mini-track {
+    flex: 1 1 60px;
+    max-width: 140px;
+    min-width: 44px;
+    height: 6px;
+    border-radius: 999px;
+    background: #0d1320;
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  .dojo-mini-track span {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: linear-gradient(90deg, var(--accent), var(--emerald));
+    transition: width 0.25s ease;
+  }
+
+  .dojo-strip-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-shrink: 0;
+  }
+
+  .dojo-strip-btn {
+    appearance: none;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    border-radius: 0.5rem;
+    padding: 0.32rem 0.62rem;
+    min-height: 32px;
+    cursor: pointer;
+    border: 1px solid var(--border-gold);
+    background: rgba(245, 184, 46, 0.14);
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  .dojo-strip-btn:hover {
+    background: rgba(245, 184, 46, 0.24);
+  }
+
+  .dojo-complete-day-btn {
+    border-color: rgba(57, 211, 83, 0.45);
+    background: rgba(57, 211, 83, 0.12);
+    color: var(--emerald);
+  }
+
+  .dojo-complete-day-btn.done {
+    background: var(--emerald);
+    color: #05070b;
+  }
+
+  .pocket-fab {
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 140;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 46px;
+    padding: 0.55rem 0.95rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-gold);
+    background: linear-gradient(135deg, #131a29, #090d16);
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(245, 184, 46, 0.2);
+    cursor: pointer;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+  }
+
+  .pocket-fab:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(245, 184, 46, 0.45);
+  }
+
+  .pocket-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(3, 6, 12, 0.72);
+    backdrop-filter: blur(4px);
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    z-index: 150;
+  }
+
+  .pocket-backdrop.open {
+    opacity: 1;
+  }
+
+  .pocket-drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    height: 100dvh;
+    width: min(96vw, 480px);
+    background: #090d15;
+    border-left: 1px solid var(--border-gold);
+    z-index: 160;
+    display: flex;
+    flex-direction: column;
+    transform: translateX(104%);
+    transition: transform 0.24s ease;
+    box-shadow: -20px 0 60px rgba(0, 0, 0, 0.6);
+  }
+
+  .pocket-drawer.open {
+    transform: translateX(0);
+  }
+
+  .pocket-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.9rem 1rem;
+    border-bottom: 1px solid var(--border);
+    background: #0d121d;
+  }
+
+  .pocket-eyebrow {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.12em;
+    color: var(--emerald);
+    font-weight: 700;
+  }
+
+  .pocket-head h2 {
+    margin: 0.1rem 0 0;
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    color: var(--text);
+  }
+
+  .pocket-close {
+    appearance: none;
+    min-width: 40px;
+    min-height: 40px;
+    border-radius: 0.55rem;
+    border: 1px solid var(--border);
+    background: #131a29;
+    color: var(--text);
+    font-size: 1rem;
+    cursor: pointer;
+  }
+
+  .pocket-tabs {
+    display: flex;
+    gap: 0.3rem;
+    padding: 0.6rem 0.85rem;
+    border-bottom: 1px solid var(--border);
+    background: #0a0f18;
+    overflow-x: auto;
+  }
+
+  .pocket-tab {
+    appearance: none;
+    flex-shrink: 0;
+    min-height: 36px;
+    padding: 0.35rem 0.65rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--border);
+    background: #0e1422;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .pocket-tab.active {
+    background: linear-gradient(120deg, var(--accent), var(--accent-strong));
+    color: #05070b;
+    border-color: transparent;
+    font-weight: 700;
+  }
+
+  .pocket-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0.95rem 1rem 1.5rem;
+  }
+
+  .pocket-section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.75rem;
+  }
+
+  .pocket-section-head h3 {
+    margin: 0;
+    font-size: 0.96rem;
+    color: var(--text);
+  }
+
+  .pocket-chips {
+    display: flex;
+    gap: 0.3rem;
+    flex-wrap: wrap;
+  }
+
+  .pocket-chip {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: #0f1624;
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    padding: 0.25rem 0.5rem;
+    min-height: 30px;
+    border-radius: 0.4rem;
+    cursor: pointer;
+  }
+
+  .pocket-chip:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .pl-chmod-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.45rem;
+    margin-bottom: 0.65rem;
+  }
+
+  .pl-chmod-col {
+    background: #0d1320;
+    border: 1px solid var(--border);
+    border-radius: 0.6rem;
+    padding: 0.55rem;
+    display: grid;
+    gap: 0.35rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+  }
+
+  .pl-chmod-col h4 {
+    margin: 0 0 0.15rem;
+    color: var(--accent);
+    font-size: 0.74rem;
+  }
+
+  .pl-chmod-col label,
+  .pl-special-row label {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    cursor: pointer;
+  }
+
+  .pl-special-row {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+    background: #0d1320;
+    border: 1px solid var(--border);
+    border-radius: 0.6rem;
+    padding: 0.5rem 0.65rem;
+    margin-bottom: 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+  }
+
+  .pl-label {
+    color: var(--text-muted);
+    font-weight: 700;
+  }
+
+  .pl-output-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .pl-stats-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .pl-stat {
+    background: #0d1320;
+    border: 1px solid var(--border);
+    border-radius: 0.6rem;
+    padding: 0.55rem 0.65rem;
+    font-family: var(--font-mono);
+  }
+
+  .pl-stat span {
+    display: block;
+    font-size: 0.64rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+
+  .pl-stat strong {
+    font-size: 1rem;
+  }
+
+  .pl-gold { color: var(--accent); }
+  .pl-emerald { color: var(--emerald); }
+  .pl-cyan { color: var(--cyan); }
+
+  .pl-cmd-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    background: #05080f;
+    border: 1px solid var(--border-gold);
+    border-radius: 0.6rem;
+    padding: 0.5rem 0.65rem;
+    margin-top: 0.55rem;
+  }
+
+  .pl-cmd-box code {
+    font-size: 0.74rem;
+    color: var(--cyan);
+    overflow-x: auto;
+    white-space: nowrap;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .pocket-copy-btn {
+    appearance: none;
+    flex-shrink: 0;
+    background: rgba(245, 184, 46, 0.16);
+    color: var(--accent);
+    border: 1px solid var(--border-gold);
+    border-radius: 0.4rem;
+    padding: 0.25rem 0.55rem;
+    min-height: 30px;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .pl-hint {
+    font-size: 0.76rem;
+    color: var(--text-muted);
+    margin: 0.55rem 0 0;
+  }
+
+  .pl-field {
+    display: grid;
+    gap: 0.28rem;
+    margin-bottom: 0.6rem;
+  }
+
+  .pl-field span {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+
+  .pl-field input[type='text'],
+  .pl-field select {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    padding: 0.5rem 0.65rem;
+    min-height: 40px;
+    border-radius: 0.55rem;
+    border: 1px solid var(--border);
+    background: #05080f;
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+  }
+
+  .pl-cron-parts {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.35rem;
+    margin-bottom: 0.7rem;
+  }
+
+  .pl-cron-parts div {
+    background: #0d1320;
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    padding: 0.4rem 0.3rem;
+    text-align: center;
+    font-family: var(--font-mono);
+  }
+
+  .pl-cron-parts span {
+    display: block;
+    font-size: 0.6rem;
+    color: var(--text-muted);
+  }
+
+  .pl-cron-parts strong {
+    font-size: 0.78rem;
+    color: var(--accent);
+  }
+
+  .pl-card {
+    background: #0d1320;
+    border: 1px solid var(--border);
+    border-radius: 0.65rem;
+    padding: 0.7rem;
+    margin-bottom: 0.65rem;
+  }
+
+  .pl-card-label {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.25rem;
+    font-weight: 700;
+  }
+
+  .pl-cron-human {
+    margin: 0;
+    font-size: 0.86rem;
+    font-weight: 600;
+  }
+
+  .pl-next-list {
+    margin: 0.2rem 0 0;
+    padding-left: 1.1rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text);
+    display: grid;
+    gap: 0.2rem;
+  }
+
+  .pl-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.45rem;
+  }
+
+  .pl-span-2 {
+    grid-column: 1 / -1;
+  }
+
+  .pl-toggle-wrap {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.72rem;
+    color: var(--text);
+    text-transform: none !important;
+  }
+
+  .pl-pre-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    margin: 0.4rem 0 0.25rem;
+  }
+
+  .pl-code-out {
+    margin: 0;
+    padding: 0.7rem;
+    border-radius: 0.6rem;
+    background: #04060b;
+    border: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--emerald);
+    overflow-x: auto;
+    line-height: 1.45;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .pl-badge {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    padding: 0.18rem 0.5rem;
+    border-radius: 999px;
+    background: rgba(57, 211, 83, 0.14);
+    border: 1px solid rgba(57, 211, 83, 0.35);
+    color: var(--emerald);
+  }
+
+  .pl-drill-prompt {
+    margin: 0.25rem 0 0.7rem;
+    font-size: 0.88rem;
+    color: var(--text);
+    line-height: 1.45;
+  }
+
+  .pl-drill-input-row {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    background: #05080f;
+    border: 1px solid var(--border-gold);
+    border-radius: 0.55rem;
+    padding: 0.3rem 0.6rem;
+    margin-bottom: 0.65rem;
+  }
+
+  .pl-prompt-sym {
+    font-family: var(--font-mono);
+    color: var(--emerald);
+    font-weight: 700;
+  }
+
+  .pl-drill-input-row input {
+    flex: 1;
+    min-width: 0;
+    background: transparent;
+    border: 0;
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    min-height: 36px;
+    outline: none;
+  }
+
+  .pl-drill-actions {
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.65rem;
+  }
+
+  .pl-btn-primary,
+  .pl-btn-ghost,
+  .pl-btn-danger {
+    appearance: none;
+    min-height: 38px;
+    padding: 0.4rem 0.75rem;
+    border-radius: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .pl-btn-primary {
+    background: linear-gradient(120deg, var(--accent), var(--accent-strong));
+    color: #05070b;
+    border: 0;
+  }
+
+  .pl-btn-ghost {
+    background: #0f1624;
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+
+  .pl-btn-danger {
+    background: rgba(255, 123, 114, 0.12);
+    color: var(--coral);
+    border: 1px solid rgba(255, 123, 114, 0.4);
+  }
+
+  .pl-days-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.35rem;
+    margin: 0.65rem 0 0.85rem;
+  }
+
+  .pl-day-cell {
+    appearance: none;
+    min-height: 38px;
+    border-radius: 0.45rem;
+    border: 1px solid var(--border);
+    background: #0d1320;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .pl-day-cell.done {
+    background: rgba(57, 211, 83, 0.18);
+    border-color: var(--emerald);
+    color: var(--emerald);
+  }
+
+  .pl-backup-row {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .dojo-due-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.05rem 0.38rem;
+    border-radius: 999px;
+    background: rgba(245, 184, 46, 0.25);
+    color: var(--accent-strong);
+    font-size: 0.65rem;
+    margin-left: 0.15rem;
+  }
+
+  .dojo-sheet-trigger {
+    border-color: rgba(88, 166, 255, 0.45);
+    background: rgba(88, 166, 255, 0.12);
+    color: var(--cyan);
+  }
+
+  .pl-mode-row {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    flex-wrap: wrap;
+  }
+
+  .pl-cat-row {
+    margin-bottom: 0.7rem;
+  }
+
+  .pl-chip-active {
+    background: var(--accent) !important;
+    color: #05070b !important;
+    border-color: var(--accent) !important;
+    font-weight: 700;
+  }
+
+  .pl-cm-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.55rem;
+  }
+
+  .pl-cm-box {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--text-muted);
+  }
+
+  .pl-btn-full {
+    width: 100%;
+    min-height: 46px;
+    margin-top: 0.5rem;
+  }
+
+  .pl-cm-answer-panel {
+    margin-top: 0.65rem;
+    padding: 0.7rem;
+    border-radius: 0.6rem;
+    background: #070b14;
+    border: 1px solid rgba(88, 166, 255, 0.3);
+  }
+
+  .pl-cm-answer-text {
+    margin: 0.2rem 0 0;
+    font-size: 0.82rem;
+    color: var(--text);
+    line-height: 1.5;
+  }
+
+  .pl-cm-gotcha-text {
+    margin: 0.45rem 0 0;
+    padding-top: 0.45rem;
+    border-top: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--accent);
+  }
+
+  .pl-rating-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.45rem;
+    margin-top: 0.7rem;
+  }
+
+  .pl-rate-btn {
+    appearance: none;
+    min-height: 48px;
+    border-radius: 0.55rem;
+    padding: 0.35rem 0.3rem;
+    font-family: var(--font-mono);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.1rem;
+    cursor: pointer;
+    border: 1px solid var(--border);
+  }
+
+  .pl-rate-btn strong {
+    font-size: 0.78rem;
+  }
+
+  .pl-rate-btn span {
+    font-size: 0.62rem;
+    opacity: 0.85;
+  }
+
+  .pl-rate-again {
+    background: rgba(255, 123, 114, 0.14);
+    border-color: rgba(255, 123, 114, 0.45);
+    color: var(--coral);
+  }
+
+  .pl-rate-good {
+    background: rgba(88, 166, 255, 0.14);
+    border-color: rgba(88, 166, 255, 0.45);
+    color: var(--cyan);
+  }
+
+  .pl-rate-easy {
+    background: rgba(57, 211, 83, 0.14);
+    border-color: rgba(57, 211, 83, 0.45);
+    color: var(--emerald);
+  }
+
+  .pl-cm-caughtup[hidden],
+  .pocket-drawer [hidden] {
+    display: none !important;
+  }
+
+  .pl-cm-caughtup {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    border-color: rgba(57, 211, 83, 0.4);
+    background: rgba(57, 211, 83, 0.08);
+  }
+
+  .pl-cm-caught-text {
+    margin: 0;
+    font-size: 0.78rem;
+    color: var(--emerald);
+  }
+
+  .pl-choices-list {
+    display: grid;
+    gap: 0.45rem;
+    margin-top: 0.55rem;
+  }
+
+  .pl-cs-list {
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  :global(.pl-choice-btn) {
+    appearance: none;
+    width: 100%;
+    min-height: 44px;
+    text-align: left;
+    padding: 0.55rem 0.75rem;
+    border-radius: 0.55rem;
+    border: 1px solid var(--border);
+    background: #070b14;
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    line-height: 1.35;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+
+  :global(.pl-choice-btn:hover:not(:disabled)) {
+    border-color: var(--accent);
+    background: #101829;
+  }
+
+  :global(.pl-choice-btn.correct) {
+    border-color: var(--emerald);
+    background: rgba(57, 211, 83, 0.16);
+    color: #b7f5c4;
+    font-weight: 600;
+  }
+
+  :global(.pl-choice-btn.wrong) {
+    border-color: var(--coral);
+    background: rgba(255, 123, 114, 0.16);
+    color: #ffc2bd;
+  }
+
+  :global(.pl-cs-item) {
+    background: #0d1320;
+    border: 1px solid var(--border);
+    border-radius: 0.65rem;
+    padding: 0.65rem 0.7rem;
+    display: grid;
+    gap: 0.45rem;
+    min-width: 0;
+  }
+
+  :global(.pl-cs-item-head) {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  :global(.pl-cs-cat) {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  :global(.pl-cs-title) {
+    margin: 0.12rem 0 0;
+    font-size: 0.84rem;
+    color: var(--text);
+    line-height: 1.3;
+  }
+
+  :global(.pl-cs-copy) {
+    appearance: none;
+    flex-shrink: 0;
+    min-height: 36px;
+    padding: 0.25rem 0.6rem;
+    border-radius: 0.45rem;
+    border: 1px solid var(--border-gold);
+    background: rgba(245, 184, 46, 0.14);
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  :global(.pl-cs-code) {
+    margin: 0;
+    padding: 0.55rem 0.6rem;
+    border-radius: 0.5rem;
+    background: #04060b;
+    border: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--cyan);
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+    line-height: 1.45;
+  }
+
+  :global(.pl-cs-desc) {
+    margin: 0;
+    font-size: 0.74rem;
+    color: var(--text-muted);
+    line-height: 1.4;
+  }
+
+  .pl-bld-switcher {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.35rem;
+    padding: 0.28rem;
+    border-radius: 0.65rem;
+    background: #060910;
+    border: 1px solid var(--border);
+    margin-bottom: 0.75rem;
+  }
+
+  .pl-bld-subbtn {
+    appearance: none;
+    min-height: 40px;
+    border-radius: 0.5rem;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 0.35rem 0.25rem;
+    white-space: nowrap;
+  }
+
+  .pl-bld-subbtn.active {
+    background: linear-gradient(120deg, var(--accent), var(--accent-strong));
+    color: #05070b;
+  }
+
+  .pl-matrix {
+    background: #0d1320;
+    border: 1px solid var(--border);
+    border-radius: 0.65rem;
+    padding: 0.55rem;
+    display: grid;
+    gap: 0.4rem;
+    margin-bottom: 0.65rem;
+  }
+
+  .pl-matrix-head,
+  .pl-matrix-row {
+    display: grid;
+    grid-template-columns: minmax(74px, 1.05fr) repeat(3, minmax(0, 1fr));
+    gap: 0.35rem;
+    align-items: center;
+  }
+
+  .pl-matrix-head {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    text-align: center;
+  }
+
+  .pl-matrix-head span:first-child {
+    text-align: left;
+  }
+
+  .pl-matrix-role {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .pl-bit-tile {
+    appearance: none;
+    min-height: 40px;
+    border-radius: 0.45rem;
+    border: 1px solid var(--border);
+    background: #070b14;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+  }
+
+  .pl-bit-tile.on {
+    background: rgba(57, 211, 83, 0.18);
+    border-color: var(--emerald);
+    color: #b7f5c4;
+  }
+
+  .pl-bld-special {
+    gap: 0.4rem;
+  }
+
+  .pl-bld-cron-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.35rem;
+    margin-bottom: 0.65rem;
+  }
+
+  .pl-bld-cfield {
+    display: grid;
+    gap: 0.2rem;
+    text-align: center;
+  }
+
+  .pl-bld-cfield span {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    color: var(--text-muted);
+    font-weight: 700;
+  }
+
+  .pl-bld-cfield input {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    min-height: 40px;
+    padding: 0.35rem 0.25rem;
+    text-align: center;
+    border-radius: 0.45rem;
+    border: 1px solid var(--border);
+    background: #05080f;
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+
+  :global(.pl-bld-runs) {
+    margin: 0.3rem 0 0;
+    padding-left: 1.15rem;
+    display: grid;
+    gap: 0.32rem;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--text);
+  }
+
+  :global(.pl-bld-runs li) {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.22rem 0.4rem;
+    border-radius: 0.4rem;
+    background: rgba(5, 8, 15, 0.75);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  :global(.pl-bld-runs em) {
+    font-style: normal;
+    font-size: 0.68rem;
+    color: var(--emerald);
+    white-space: nowrap;
+  }
+
+  .pl-cyan-pre {
+    color: var(--cyan);
+  }
+
+  .dojo-build-trigger {
+    border-color: rgba(57, 211, 83, 0.45);
+    background: rgba(57, 211, 83, 0.14);
+    color: var(--emerald);
+  }
+
+  @media (max-width: 640px) {
+    .dojo-label-hide-xs {
+      display: none;
+    }
+    .dojo-strip-actions {
+      width: 100%;
+      justify-content: flex-end;
+    }
+    .pl-chmod-grid {
+      grid-template-columns: 1fr;
+    }
+    .pl-days-grid {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+    .pocket-fab {
+      display: none;
+    }
+  }
+</style>

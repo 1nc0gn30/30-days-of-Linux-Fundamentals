@@ -175,6 +175,7 @@ const lessonsAvailable = days.reduce((sum, item) => sum + item.mealCount, 0);
     const value = normalizeProgress(progress);
     value.updatedAt = new Date().toISOString();
     localStorage.setItem(PROGRESS_KEY, JSON.stringify(value));
+    window.dispatchEvent(new CustomEvent('linux30:progress-updated'));
     return value;
   }
 

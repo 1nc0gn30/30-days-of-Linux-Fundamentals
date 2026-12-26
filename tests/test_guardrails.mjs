@@ -163,4 +163,46 @@ describe('30-days-of-Linux-Fundamentals production guardrails', () => {
       }
     }
   });
+
+  it('Wave 3 Build tab renders chmod, 5-run cron, and systemd command builders cleanly', async () => {
+    const html = readText(path.join(PUBLISH_DIR, 'index.html'));
+    assert.ok(html.includes('data-pocket-tab="build"'), 'Missing 🛠 Build tab button');
+    assert.ok(html.includes('data-pocket-panel="build"'), 'Missing 🛠 Build tab panel');
+    assert.ok(html.includes('data-bld-sub="chmod"'), 'Missing chmod sub-tool');
+    assert.ok(html.includes('data-bld-sub="cron"'), 'Missing cron sub-tool');
+    assert.ok(html.includes('data-bld-sub="systemd"'), 'Missing systemd sub-tool');
+
+    // Also test pure builder logic via TypeScript strip-types (Node 22+)
+    const buildersMod = await import('../astro-ui/src/lib/linuxBuilders.ts');
+    const c755 = buildersMod.computeChmod({ special: 0, owner: 7, group: 5, other: 5 }, 'run.sh');
+    assert.equal(c755.octal4, '0755');
+    assert.equal(c755.symbolic9, 'rwxr-xr-x');
+    assert.equal(c755.command, 'chmod 0755 run.sh');
+    assert.equal(c755.risk, 'safe');
+
+    const c777 = buildersMod.computeChmod(buildersMod.parseOctalToBits('0777'), 'open.txt');
+    assert.equal(c777.risk, 'danger');
+
+    const baseDate = new Date('2026-06-01T10:00:00Z');
+    const cron = buildersMod.simulateCronSchedule('*/15 * * * *', 5, baseDate);
+    assert.equal(cron.valid, true);
+    assert.equal(cron.nextRuns.length, 5);
+    assert.match(cron.human, /Every 15 minutes/);
+
+    const badCron = buildersMod.simulateCronSchedule('99 * * * *', 5, baseDate);
+    assert.equal(badCron.valid, false);
+    assert.equal(badCron.nextRuns.length, 0);
+
+    const sd = buildersMod.generateSystemdUnit({
+      name: 'worker',
+      user: 'www-data',
+      execStart: '/usr/bin/node /opt/worker/index.js',
+      restart: 'on-failure',
+      hardened: true,
+    });
+    assert.equal(sd.unitPath, '/etc/systemd/system/worker.service');
+    assert.match(sd.unitFile, /ExecStart=\/usr\/bin\/node \/opt\/worker\/index\.js/);
+    assert.match(sd.unitFile, /NoNewPrivileges=true/);
+    assert.match(sd.systemctlCommands, /systemctl enable --now worker\.service/);
+  });
 });

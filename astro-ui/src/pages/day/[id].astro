@@ -847,6 +847,7 @@ const dayPayload = {
 		const save = () => {
 			localStorage.setItem(storageKey, JSON.stringify(state));
 			syncCourseProgress();
+			window.dispatchEvent(new CustomEvent('linux30:progress-updated'));
 		};
 
 		const getSolvedSet = (mealId) => new Set(state.solved[mealId] || []);

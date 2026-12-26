@@ -613,10 +613,18 @@ Nov 02 20:14:18 zoth-node sshd[4215]: Failed password for root from 198.51.100.4
   .hero {
     padding: clamp(1.1rem, 3vw, 1.85rem);
     display: grid;
-    grid-template-columns: 1.25fr 1fr;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
     gap: 1.25rem;
     align-items: stretch;
     border-color: var(--border-gold);
+  }
+
+  .hero-copy,
+  .hero-visual-panel,
+  .track-card,
+  .lab-card,
+  .week-card {
+    min-width: 0;
   }
 
   h1 {
@@ -805,12 +813,11 @@ Nov 02 20:14:18 zoth-node sshd[4215]: Failed password for root from 198.51.100.4
     border: 1px solid rgba(57, 211, 83, 0.24);
     color: var(--emerald);
     font-family: var(--font-mono);
-    font-size: clamp(0.62rem, 1.1vw, 0.74rem);
+    font-size: clamp(0.56rem, 1.1vw, 0.74rem);
     line-height: 1.28;
     overflow-x: auto;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    max-width: 100%;
+    display: block;
   }
 
   .hero-stats {
