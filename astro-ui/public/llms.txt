@@ -1,0 +1,34 @@
+# 30 Days of Linux Fundamentals — ZothOS × 1nc0gn30 Edition
+
+> Free, 100% open-access 30-day Linux command line curriculum with 90 structured study guides (Breakfast, Lunch, and Dinner daily sessions), an interactive Astro Web Mission Terminal, visual chmod/FHS/cron/systemd/pipe labs, and a zero-dependency native C terminal TUI (`./control-panel`).
+> Author: Neal Frazier (Neal Frazier Tech • NullAI Platform)
+> Canonical URL: https://30-days-linux-fundamentals.nealfrazier.tech/
+> GitHub: https://github.com/1nc0gn30/30-days-of-Linux-Fundamentals
+
+## Course Architecture (5 Weeks · 30 Days · 90 Missions)
+- **3-Meal Daily Rhythm**:
+  - **Breakfast**: Core command syntax and 60-second visual mental models.
+  - **Lunch**: Operational flags, pipes (`|`), standard streams (`stdin`, `stdout`, `stderr`), and sysadmin workflows.
+  - **Dinner**: Security hardening, Bash automation, production troubleshooting, and verification quizzes.
+- **Core Topics Covered**: Shell navigation, Filesystem Hierarchy Standard (`/`), file permissions & `chmod`/`chown`, text processing (`grep`, `sed`, `awk`), process management, `systemd` services & `journalctl`, networking & firewalls (`ip`, `ss`, `ufw`/`nftables`), storage & filesystems, cron/timers, SSH hardening, and kernel/forensics fundamentals.
+
+## Dual Interfaces (Web GUI + Native C TUI)
+- **Interactive Web Workstation**: Live command drills, XP & streak tracking, interactive `chmod` octal calculator, Filesystem (`/`) explorer, `cron` & `systemd` unit builders, and a Pipe (`|`) simulator — all stored locally in browser `localStorage` with JSON export.
+- **Native C Terminal TUI (`./control-panel`)**: Compiled zero-dependency C binary featuring a 30-day navigator, built-in ANSI Markdown reader, Visual Architecture Atlas (`--atlas`), Master Cheat-Sheet (`--cheatsheet`), Rapid-Fire Flashcard Arena, and 90 compiled C quiz binaries.
+
+## Key Routes
+- [Dojo Deck (Home)](https://30-days-linux-fundamentals.nealfrazier.tech/): Overview, Braille kernel lattice visualizer, interactive visual labs, and terminal quickstart.
+- [30-Day Curriculum (90/90)](https://30-days-linux-fundamentals.nealfrazier.tech/curriculum): Full 5-week, 30-day index across all 90 study guides.
+- [Daily Mission Terminals (Days 1–30)](https://30-days-linux-fundamentals.nealfrazier.tech/day/1): Direct daily mission terminals from `/day/1` through `/day/30`.
+
+## Machine-Readable Endpoints
+- [Sitemap](https://30-days-linux-fundamentals.nealfrazier.tech/sitemap.xml)
+- [Robots](https://30-days-linux-fundamentals.nealfrazier.tech/robots.txt)
+- [LLMs Index](https://30-days-linux-fundamentals.nealfrazier.tech/llms.txt)
+
+## Ecosystem & Optional Support
+- Engineered by Neal Frazier Tech (@1nc0gn30) • NullAI Platform
+- Free Learning Network: https://www.nealfrazier.tech/learn
+- Main Hub: https://www.nealfrazier.tech/ | ZothOS: https://zoth.tech/os | 1nc0gn30: https://1nc0gn30.si/
+- Buy Us a Coffee (Optional): https://buy.stripe.com/3cIfZg27PdKo2D64Ocfw40X
+- Solana Tip (Optional): GG2eQbVh8ut1BK6j1A2tz7pSySdLpD38BgyEhGcxdXoK
